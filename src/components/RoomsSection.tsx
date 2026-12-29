@@ -53,7 +53,7 @@ export function RoomsSection({ mode }: RoomsSectionProps) {
         isNight ? "bg-[#090e18] text-[#f8f4ec]" : "bg-[#faf8f4] text-[#122030]"
       }`}
     >
-      <div className="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
+      <div className="mx-auto max-w-[1280px] px-5 py-12 sm:px-8 sm:py-16 lg:px-10 lg:py-24">
         {/* Section Header */}
         <div
           className={`flex flex-col justify-between gap-6 border-t pt-12 transition-colors duration-700 sm:pt-14 lg:flex-row lg:items-end ${
@@ -99,8 +99,8 @@ export function RoomsSection({ mode }: RoomsSectionProps) {
           </Link>
         </div>
 
-        {/* 3 Featured Room Cards */}
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3 lg:mt-12 lg:gap-7">
+        {/* 3 Featured Room Cards (1 col mobile, 2 col tablet, 3 col desktop) */}
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3 lg:gap-7">
           {FEATURED_ROOMS.map((room) => (
             <Link
               key={room.id}

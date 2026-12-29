@@ -63,10 +63,10 @@ export function VisitSection({ mode }: VisitSectionProps) {
             </p>
 
             {/* Primary & Secondary Action Pills */}
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
+            <div className="mt-7 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
               <a
                 href="tel:+639174535311"
-                className={`inline-flex items-center justify-center rounded-full px-6 py-3 text-[13.5px] font-semibold tabular-nums tracking-[0.01em] transition-all duration-200 ${
+                className={`inline-flex w-full items-center justify-center rounded-full px-6 py-3 text-[13.5px] font-semibold tabular-nums tracking-[0.01em] transition-all duration-200 sm:w-auto ${
                   isNight
                     ? "bg-[#ebd089] text-[#0c1626] hover:bg-[#f4dda0]"
                     : "bg-[#9e1116] text-white shadow-[0_8px_24px_-8px_rgba(158,17,22,0.5)] hover:bg-[#820d11]"
@@ -77,7 +77,7 @@ export function VisitSection({ mode }: VisitSectionProps) {
 
               <a
                 href="sms:+639174535311"
-                className={`inline-flex items-center justify-center rounded-full border px-6 py-3 text-[13.5px] font-semibold tracking-[0.01em] transition-all duration-200 ${
+                className={`inline-flex w-full items-center justify-center rounded-full border px-6 py-3 text-[13.5px] font-semibold tracking-[0.01em] transition-all duration-200 sm:w-auto ${
                   isNight
                     ? "border-white/20 text-[#f8f4ec] hover:border-[#ebd089] hover:text-[#ebd089]"
                     : "border-[#122030]/20 text-[#122030] hover:border-[#122030] hover:bg-[#122030]/[0.04]"
@@ -160,23 +160,6 @@ export function VisitSection({ mode }: VisitSectionProps) {
                   >
                     +63 917 453 5311
                   </a>
-                </div>
-
-                <div className="flex flex-wrap items-baseline justify-between gap-2 py-3.5 text-[14px]">
-                  <span
-                    className={
-                      isNight ? "text-[#d5cfc2]/68" : "text-[#64707d]"
-                    }
-                  >
-                    Tel.
-                  </span>
-                  <span
-                    className={`font-medium tabular-nums ${
-                      isNight ? "text-[#faf6ef]" : "text-[#122030]"
-                    }`}
-                  >
-                    (02) 451-0325 · 542-8975 · 703-5459
-                  </span>
                 </div>
 
                 <div className="flex flex-wrap items-baseline justify-between gap-2 py-3.5 text-[14px]">

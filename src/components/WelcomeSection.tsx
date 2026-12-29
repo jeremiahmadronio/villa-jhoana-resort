@@ -73,7 +73,7 @@ export function WelcomeSection({ mode }: WelcomeSectionProps) {
         isNight ? "bg-[#090e18] text-[#f8f4ec]" : "bg-[#faf8f4] text-[#122030]"
       }`}
     >
-      <div className="mx-auto max-w-[1280px] px-5 pb-20 pt-8 sm:px-8 sm:pb-24 sm:pt-10 lg:px-10 lg:pb-24 lg:pt-12">
+      <div className="mx-auto max-w-[1280px] px-5 pb-14 pt-6 sm:px-8 sm:pb-20 sm:pt-10 lg:px-10 lg:pb-24 lg:pt-12">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] lg:gap-14">
           {/* Left Editorial Story Column */}
           <div className="flex flex-col items-start">
@@ -182,18 +182,18 @@ export function WelcomeSection({ mode }: WelcomeSectionProps) {
               })}
             </div>
 
-            {/* Bottom Two Clickable Cards — Pure Photography, Click to Swap */}
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-[1.48fr_1fr]">
+            {/* Bottom Two Clickable Cards — 2-col Collage even on Mobile */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1.48fr_1fr] sm:gap-3.5">
               {[
                 {
                   item: leftThumb,
                   targetIndex: leftThumbIndex,
-                  sizes: "(max-width: 640px) 100vw, 360px",
+                  sizes: "(max-width: 640px) 50vw, 360px",
                 },
                 {
                   item: rightThumb,
                   targetIndex: rightThumbIndex,
-                  sizes: "(max-width: 640px) 100vw, 240px",
+                  sizes: "(max-width: 640px) 50vw, 240px",
                 },
               ].map(({ item, targetIndex, sizes }) => (
                 <button
@@ -201,7 +201,7 @@ export function WelcomeSection({ mode }: WelcomeSectionProps) {
                   type="button"
                   onClick={() => setActiveIndex(targetIndex)}
                   aria-label={`Spotlight ${item.label}`}
-                  className={`group relative h-[170px] w-full cursor-pointer overflow-hidden rounded-[18px] text-left transition-all duration-500 focus:outline-none sm:h-[165px] sm:rounded-[20px] lg:h-[175px] ${
+                  className={`group relative h-[125px] w-full cursor-pointer overflow-hidden rounded-[16px] text-left transition-all duration-500 focus:outline-none sm:h-[165px] sm:rounded-[20px] lg:h-[175px] ${
                     isNight
                       ? "ring-1 ring-white/[0.1] hover:ring-[#ebd089]/60"
                       : "ring-1 ring-[#122030]/[0.07] hover:ring-[#122030]/30"
