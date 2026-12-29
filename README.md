@@ -1,64 +1,69 @@
-# Villa Jhoana Resort — Website Redesign
+# Villa Jhoana Resort Redesign
 
-A clean, modern website redesign for **Villa Jhoana Resort** in Angono, Rizal. Built with Next.js, TypeScript, and Tailwind CSS to deliver a faster, more responsive, and visually refined browsing experience compared to the original site.
+An independent frontend redesign of the website for Villa Jhoana Resort in Angono, Rizal. The goal of this project was to rebuild the existing site with a cleaner layout, better mobile support, and faster page loads using Next.js and Tailwind CSS.
 
-## Links
+- Live Demo: [villa-jhoana-resort.vercel.app](https://villa-jhoana-resort.vercel.app/)
+- Original Website: [villajhoanaresort-rizal.com/en](https://www.villajhoanaresort-rizal.com/en/)
 
-| Version | URL |
-| :--- | :--- |
-| **Redesign (Live Demo)** | [villa-jhoana-resort.vercel.app](https://villa-jhoana-resort.vercel.app/) |
-| **Original Website** | [villajhoanaresort-rizal.com/en](https://www.villajhoanaresort-rizal.com/en/) |
+## What's Included
 
-## Key Highlights
-
-- **SEO-Optimized** — Built with Next.js App Router, semantic HTML, and per-page metadata for better search engine visibility
-- **Fully Responsive** — Mobile-first layout that adapts smoothly across mobile phones, tablets, and desktop screens
-- **Day / Night Mode** — Interactive theme toggle for light and dark ambiance
-- **Modern UI & Fast Performance** — Redesigned layout with clean typography and optimized asset loading
+- Mobile-first layout so navigation, room details, and rates stay easy to read across phones, tablets, and desktops.
+- Day and night mode toggle for switching between light and dark themes.
+- Per-page metadata and semantic HTML built with the Next.js App Router for better SEO.
+- Reworked page structure, updated typography, and lighter asset loading compared to the original site.
 
 ## Pages
 
-- **Home (`/`)** — Hero showcase, welcome overview, featured rooms, experiences, services, and visit details
-- **Rooms (`/rooms`)** — Room listings and accommodation details
-- **Rates (`/rates`)** — Swimming, cottage, and resort rate information
-- **Packages (`/packages`)** — Event and resort package options
-- **Gallery (`/gallery`)** — Photo showcase of the resort and amenities
-- **Location (`/location`)** — Directions and location guide to Angono, Rizal
-- **Feedback (`/feedback`)** — Guest reviews and feedback page
-- **Contact (`/contact`)** — Resort contact details and inquiry section
-- **Booking (`/book`)** — Reservation and booking flow
+- `/`: Home overview, hero showcase, featured rooms, experiences, services, and visit details
+- `/rooms`: Room listings and accommodation details
+- `/rates`: Swimming, cottage, and general resort rates
+- `/packages`: Event and resort package options
+- `/gallery`: Photo showcase of the resort and amenities
+- `/location`: Directions and location guide to Angono, Rizal
+- `/feedback`: Guest reviews and feedback section
+- `/contact`: Contact details and inquiry section
+- `/book`: Reservation and booking flow
 
 ## Tech Stack
 
-- [Next.js 16](https://nextjs.org/) (App Router)
-- [React 19](https://react.dev/)
-- [TypeScript](https://www.typescriptlang.org/)
-- [Tailwind CSS v4](https://tailwindcss.com/)
-- [Lucide React](https://lucide.dev/)
+- Next.js 16 (App Router)
+- React 19
+- TypeScript
+- Tailwind CSS v4
+- Lucide React
 
 ## Getting Started
 
-1. **Install dependencies**
+Make sure Node.js is installed on your machine before running the project locally.
 
-   ```bash
-   npm install
-   ```
+1. Clone the repository:
 
-2. **Run the development server**
+```bash
+git clone [https://github.com/jeremiahmadronio/villa-jhoana-resort.git](https://github.com/jeremiahmadronio/villa-jhoana-resort.git)
+cd villa-jhoana-resort
+```
 
-   ```bash
-   npm run dev
-   ```
+2. Install dependencies:
 
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+```bash
+npm install
+```
 
-3. **Build for production**
+3. Start the development server:
 
-   ```bash
-   npm run build
-   npm start
-   ```
+```bash
+npm run dev
+```
 
-## Note
+Open [http://localhost:3000](http://localhost:3000) in your browser to view the site.
 
-This project is an independent website redesign built for showcase and portfolio purposes. All resort names, details, and media rights belong to **Villa Jhoana Resort**.
+4. Build and run for production:
+
+```bash
+npm run build
+npm start
+```
+
+## Disclaimer
+
+This is an unofficial redesign built for portfolio and showcase purposes only. All resort names, details, and media rights belong to Villa Jhoana Resort.
