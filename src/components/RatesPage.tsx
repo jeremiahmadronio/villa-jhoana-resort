@@ -3,17 +3,36 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import {
+  AirVent,
   ArrowRight,
+  Bath,
   BedDouble,
   Calendar,
   Check,
   ChevronLeft,
   ChevronRight,
+  CigaretteOff,
+  Coffee,
   Copy,
+  Eye,
+  Globe,
   Image as ImageIcon,
   Images,
+  Layers,
+  Minus,
   Phone,
   Plus,
+  Refrigerator,
+  ShowerHead,
+  SoapDispenserDroplet,
+  Sun,
+  Tag,
+  Tv,
+  UserPlus,
+  Users,
+  Wifi,
+  Wind,
+  Wine,
   X,
 } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
@@ -25,6 +44,7 @@ interface RoomOffer {
   name: string;
   price: number;
   guests: number;
+  maxExtraGuests: number;
   beds: string;
   description: string;
   fullDetails: string;
@@ -39,6 +59,7 @@ const ROOMS: RoomOffer[] = [
     name: "Presidential Suite",
     price: 4899,
     guests: 4,
+    maxExtraGuests: 2,
     beds: "2 queen beds",
     description:
       "The finest suite in the villa: signature royal gold-carved bed, sitting area, coffee-and-tea station, and spa Jacuzzi bath.",
@@ -70,6 +91,7 @@ const ROOMS: RoomOffer[] = [
     name: "Deluxe A",
     price: 4099,
     guests: 4,
+    maxExtraGuests: 2,
     beds: "2 queen beds",
     description:
       "Two queen beds with warm cream walls, golden drapes, coffered ceiling, mini bar, and coffee-and-tea facilities.",
@@ -97,6 +119,7 @@ const ROOMS: RoomOffer[] = [
     name: "Family Room",
     price: 4899,
     guests: 6,
+    maxExtraGuests: 2,
     beds: "3 queen beds",
     description:
       "Built for big groups with three queen beds, high coffered ceiling, private bathtub bathroom, and terrace access.",
@@ -130,6 +153,7 @@ const ROOMS: RoomOffer[] = [
     name: "Honeymoon Suite A",
     price: 3699,
     guests: 4,
+    maxExtraGuests: 2,
     beds: "2 queen beds",
     description:
       "Two queen beds with warm rose-berry walls, cable plasma flat-screen TV, mini refrigerator, and a private bathtub.",
@@ -159,6 +183,7 @@ const ROOMS: RoomOffer[] = [
     name: "Deluxe B",
     price: 3499,
     guests: 4,
+    maxExtraGuests: 2,
     beds: "2 queen beds",
     description:
       "Two queen beds with purple accent walls, cable plasma flat-screen TV, mini refrigerator, and room for up to six guests.",
@@ -186,6 +211,7 @@ const ROOMS: RoomOffer[] = [
     name: "Honeymoon Suite B",
     price: 2799,
     guests: 2,
+    maxExtraGuests: 1,
     beds: "1 queen bed",
     description:
       "A bright, intimate suite for two with a queen bed, warm bedside lighting, mini refrigerator, and a private bathtub.",
@@ -214,6 +240,7 @@ const ROOMS: RoomOffer[] = [
     name: "Deluxe C",
     price: 2399,
     guests: 2,
+    maxExtraGuests: 1,
     beds: "1 queen bed",
     description:
       "A bright, comfortable room for two with a queen bed, lounge sofa, mini refrigerator, and cable flat-screen TV.",
@@ -240,6 +267,25 @@ const ROOMS: RoomOffer[] = [
   },
 ];
 
+function getAmenityIcon(label: string) {
+  const lower = label.toLowerCase();
+  if (lower.includes("bed")) return BedDouble;
+  if (lower.includes("air")) return AirVent;
+  if (lower.includes("hair dryer")) return Wind;
+  if (lower.includes("jacuzzi") || lower.includes("bathtub")) return Bath;
+  if (lower.includes("shower") || lower.includes("bathroom")) return ShowerHead;
+  if (lower.includes("coffee") || lower.includes("tea")) return Coffee;
+  if (lower.includes("wi-fi") || lower.includes("wifi")) return Wifi;
+  if (lower.includes("tv") || lower.includes("cable")) return Tv;
+  if (lower.includes("refrigerator")) return Refrigerator;
+  if (lower.includes("mini bar")) return Wine;
+  if (lower.includes("non-smoking")) return CigaretteOff;
+  if (lower.includes("terrace") || lower.includes("patio")) return Sun;
+  if (lower.includes("toiletries")) return SoapDispenserDroplet;
+  if (lower.includes("linen")) return Layers;
+  return Layers;
+}
+
 function toDateInputValue(date: Date) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -258,8 +304,29 @@ function formatShortDate(iso: string) {
   });
 }
 
-function formatPeso(amount: number) {
-  return `₱${amount.toLocaleString("en-PH")}`;
+type CurrencyCode = "PHP" | "USD" | "EUR" | "GBP" | "SGD" | "AUD" | "JPY";
+
+const CURRENCIES: Record<
+  CurrencyCode,
+  { symbol: string; rateFromPhp: number; decimals: number }
+> = {
+  PHP: { symbol: "₱", rateFromPhp: 1, decimals: 0 },
+  USD: { symbol: "$", rateFromPhp: 0.0172, decimals: 2 },
+  EUR: { symbol: "€", rateFromPhp: 0.0158, decimals: 2 },
+  GBP: { symbol: "£", rateFromPhp: 0.0135, decimals: 2 },
+  SGD: { symbol: "S$", rateFromPhp: 0.023, decimals: 2 },
+  AUD: { symbol: "A$", rateFromPhp: 0.0265, decimals: 2 },
+  JPY: { symbol: "¥", rateFromPhp: 2.65, decimals: 0 },
+};
+
+function formatCurrency(phpAmount: number, currency: CurrencyCode) {
+  const cfg = CURRENCIES[currency];
+  const converted = phpAmount * cfg.rateFromPhp;
+  const formatted = converted.toLocaleString("en-US", {
+    minimumFractionDigits: cfg.decimals,
+    maximumFractionDigits: cfg.decimals,
+  });
+  return `${cfg.symbol}${formatted}`;
 }
 
 export function RatesPage() {
@@ -275,8 +342,20 @@ export function RatesPage() {
 
   const [checkIn, setCheckIn] = useState(defaultCheckIn);
   const [checkOut, setCheckOut] = useState(defaultCheckOut);
-  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [currency, setCurrency] = useState<CurrencyCode>("PHP");
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState("");
+  const [selectedIds, setSelectedIds] = useState<Record<string, boolean>>({});
+  const [extraGuests, setExtraGuests] = useState<Record<string, number>>({});
   const [copied, setCopied] = useState(false);
+
+  const formatPrice = (phpAmount: number) => formatCurrency(phpAmount, currency);
+
+  const handleApplyPromo = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = promoInput.trim().toUpperCase();
+    setAppliedPromo(cleaned);
+  };
 
   // Room Details Modal state
   const [detailRoom, setDetailRoom] = useState<RoomOffer | null>(null);
@@ -284,6 +363,9 @@ export function RatesPage() {
 
   useEffect(() => {
     if (!detailRoom) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setDetailRoom(null);
       if (e.key === "ArrowRight" && detailRoom.images.length > 1) {
@@ -297,7 +379,10 @@ export function RatesPage() {
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [detailRoom]);
 
   const openRoomDetails = (room: RoomOffer) => {
@@ -327,29 +412,50 @@ export function RatesPage() {
   };
 
   const toggleRoom = (id: string) => {
-    setCounts((prev) => {
-      const updated = { ...prev };
-      if (updated[id]) {
-        delete updated[id];
+    setSelectedIds((prev) => {
+      const next = { ...prev };
+      if (next[id]) {
+        delete next[id];
+        setExtraGuests((eg) => {
+          const copy = { ...eg };
+          delete copy[id];
+          return copy;
+        });
       } else {
-        updated[id] = 1;
+        next[id] = true;
       }
-      return updated;
+      return next;
+    });
+  };
+
+  const updateExtraGuests = (room: RoomOffer, delta: number) => {
+    setExtraGuests((prev) => {
+      const current = prev[room.id] ?? 0;
+      const nextVal = Math.max(0, Math.min(room.maxExtraGuests, current + delta));
+      if (nextVal > 0 && !selectedIds[room.id]) {
+        setSelectedIds((s) => ({ ...s, [room.id]: true }));
+      }
+      return { ...prev, [room.id]: nextVal };
     });
   };
 
   const selectedRooms = useMemo(
     () =>
-      ROOMS.filter((r) => (counts[r.id] ?? 0) > 0).map((r) => ({
+      ROOMS.filter((r) => selectedIds[r.id]).map((r) => ({
         ...r,
-        qty: counts[r.id] ?? 0,
-        subtotal: r.price * (counts[r.id] ?? 0) * nights,
+        extra: extraGuests[r.id] ?? 0,
+        subtotal: r.price * nights,
       })),
-    [counts, nights]
+    [selectedIds, extraGuests, nights]
   );
 
   const totalAmount = useMemo(
     () => selectedRooms.reduce((sum, item) => sum + item.subtotal, 0),
+    [selectedRooms]
+  );
+
+  const totalExtraGuests = useMemo(
+    () => selectedRooms.reduce((sum, item) => sum + item.extra, 0),
     [selectedRooms]
   );
 
@@ -359,16 +465,30 @@ export function RatesPage() {
       `Check-in: ${formatShortDate(checkIn)} (from 2:00 PM)`,
       `Check-out: ${formatShortDate(checkOut)} (until 12:00 NN)`,
       `Duration: ${nights} ${nights === 1 ? "night" : "nights"}`,
+      ...(appliedPromo ? [`Promo code: ${appliedPromo}`] : []),
       "",
       ...(selectedRooms.length > 0
         ? [
-            "Rooms:",
-            ...selectedRooms.map(
-              (r) =>
-                `- ${r.qty}x ${r.name} (${formatPeso(r.price)}/night) = ${formatPeso(r.subtotal)}`
-            ),
+            "Selected Rooms:",
+            ...selectedRooms.map((r) => {
+              const extraNote =
+                r.extra > 0
+                  ? ` + ${r.extra} extra ${r.extra === 1 ? "guest" : "guests"}`
+                  : "";
+              return `- 1× ${r.name}${extraNote} (${formatPrice(r.price)}/night) = ${formatPrice(r.subtotal)}`;
+            }),
             "",
-            `Estimated Total: ${formatPeso(totalAmount)} (includes taxes & fees)`,
+            `Estimated Room Total: ${formatPrice(totalAmount)} (includes taxes & fees)`,
+            ...(currency !== "PHP"
+              ? [
+                  `PHP Equivalent: ${formatCurrency(totalAmount, "PHP")} (billed in PHP at the resort)`,
+                ]
+              : []),
+            ...(totalExtraGuests > 0
+              ? [
+                  `Note: Extra guest fees for ${totalExtraGuests} extra ${totalExtraGuests === 1 ? "person" : "persons"} will be confirmed by the front desk. Infants 0–1 yrs stay free.`,
+                ]
+              : []),
           ]
         : ["Rooms: Not yet selected"]),
     ];
@@ -382,9 +502,18 @@ export function RatesPage() {
     }
   };
 
+  const scrollToSummary = () => {
+    const el = document.getElementById("stay-summary");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const cardSurface = isNight
     ? "border-white/[0.1] bg-[#0e1627]/92 shadow-[0_22px_54px_-24px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.05)]"
     : "border-[#122030]/[0.08] bg-white shadow-[0_16px_44px_-24px_rgba(18,32,48,0.12),0_2px_6px_rgba(18,32,48,0.03)]";
+
+  const iconBadgeClass = isNight
+    ? "border-white/[0.08] bg-white/[0.06] text-[#ebd089]"
+    : "border-[#122030]/[0.06] bg-[#f4f1ea] text-[#122030]/80";
 
   return (
     <div
@@ -401,7 +530,7 @@ export function RatesPage() {
             isNight ? "border-white/[0.08]" : "border-[#122030]/[0.08]"
           }`}
         >
-          <div className="mx-auto max-w-[1280px] px-5 pb-6 pt-7 sm:px-8 sm:pb-7 sm:pt-8 lg:px-10">
+          <div className="mx-auto max-w-[1140px] px-5 pb-6 pt-7 sm:px-8 sm:pb-7 sm:pt-8 lg:px-10">
             <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
               <div>
                 <p
@@ -421,363 +550,553 @@ export function RatesPage() {
               </div>
 
               <p
-                className={`max-w-[340px] text-[13.5px] leading-[1.6] transition-colors duration-700 lg:text-right ${
+                className={`max-w-[380px] text-[13.5px] leading-[1.6] transition-colors duration-700 lg:text-right ${
                   isNight ? "text-[#d5cfc2]/75" : "text-[#525b66]"
                 }`}
               >
-                Select your dates and add rooms below to build an instant
-                estimate — no online payment needed.
+                Each room is one of a kind (1 unit per room). Pick your dates,
+                add rooms or extra guests, and reserve directly with our front
+                desk.
               </p>
             </div>
           </div>
         </section>
 
-        {/* Main Estimator Grid */}
-        <section className="mx-auto max-w-[1280px] px-5 pb-24 pt-6 sm:px-8 sm:pt-7 lg:px-10 lg:pb-28">
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-            {/* Left Column: Date Picker + 7 Room Cards */}
-            <div className="flex flex-col gap-6 lg:col-span-8">
-              {/* Date Selection Card */}
-              <div
-                className={`rounded-[22px] border p-5 transition-all duration-700 sm:p-6 ${cardSurface}`}
-              >
-                <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-[1fr_1fr_auto]">
-                  <div>
-                    <label
-                      htmlFor="check-in-date"
-                      className={`block text-[12px] font-semibold tracking-[0.01em] ${
-                        isNight ? "text-[#e9e4d8]/85" : "text-[#122030]"
-                      }`}
-                    >
-                      Check-in
-                    </label>
-                    <div className="relative mt-2">
-                      <input
-                        id="check-in-date"
-                        type="date"
-                        value={checkIn}
-                        min={defaultCheckIn}
-                        onChange={(e) => handleCheckInChange(e.target.value)}
-                        className={`w-full rounded-full border px-4 py-2.5 text-[14px] tabular-nums transition-colors focus:outline-none ${
-                          isNight
-                            ? "border-white/[0.14] bg-[#090e18] text-[#faf6ef] focus:border-[#ebd089] [color-scheme:dark]"
-                            : "border-[#122030]/[0.14] bg-[#faf8f4] text-[#122030] focus:border-[#122030]"
-                        }`}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="check-out-date"
-                      className={`block text-[12px] font-semibold tracking-[0.01em] ${
-                        isNight ? "text-[#e9e4d8]/85" : "text-[#122030]"
-                      }`}
-                    >
-                      Check-out
-                    </label>
-                    <div className="relative mt-2">
-                      <input
-                        id="check-out-date"
-                        type="date"
-                        value={checkOut}
-                        min={checkIn}
-                        onChange={(e) => setCheckOut(e.target.value)}
-                        className={`w-full rounded-full border px-4 py-2.5 text-[14px] tabular-nums transition-colors focus:outline-none ${
-                          isNight
-                            ? "border-white/[0.14] bg-[#090e18] text-[#faf6ef] focus:border-[#ebd089] [color-scheme:dark]"
-                            : "border-[#122030]/[0.14] bg-[#faf8f4] text-[#122030] focus:border-[#122030]"
-                        }`}
-                      />
-                    </div>
-                  </div>
-
-                  <div
-                    className={`inline-flex h-[44px] items-center justify-center gap-2 rounded-full px-5 text-[13.5px] font-semibold tabular-nums transition-colors duration-700 ${
-                      isNight
-                        ? "bg-[#ebd089]/15 text-[#ebd089]"
-                        : "bg-[#f1ece3] text-[#122030]"
-                    }`}
-                  >
-                    <Calendar className="h-3.5 w-3.5 opacity-75" />
-                    <span>
-                      {nights} {nights === 1 ? "night" : "nights"}
-                    </span>
-                  </div>
-                </div>
-
-                <p
-                  className={`mt-4 text-[13px] leading-relaxed transition-colors duration-700 ${
-                    isNight ? "text-[#d5cfc2]/68" : "text-[#64707d]"
+        {/* Main Full-Width Content (Smooth natural scroll — no sticky sidebar) */}
+        <section
+          className={`mx-auto max-w-[1140px] px-5 pt-6 sm:px-8 sm:pt-7 lg:px-10 ${
+            selectedRooms.length > 0 ? "pb-32" : "pb-24"
+          }`}
+        >
+          {/* Stay Dates, Promo Code & Display Currency Bar */}
+          <div
+            className={`rounded-[22px] border p-5 transition-all duration-700 sm:p-6 ${cardSurface}`}
+          >
+            <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.25fr_auto]">
+              <div>
+                <label
+                  htmlFor="check-in-date"
+                  className={`block text-[12px] font-semibold tracking-[0.01em] ${
+                    isNight ? "text-[#e9e4d8]/85" : "text-[#122030]"
                   }`}
                 >
-                  Check-in from 2:00 PM, check-out until 12:00 NN. All rates are
-                  in Philippine pesos (₱) and include taxes and fees.
-                </p>
+                  Check-in
+                </label>
+                <div className="relative mt-2">
+                  <input
+                    id="check-in-date"
+                    type="date"
+                    value={checkIn}
+                    min={defaultCheckIn}
+                    onChange={(e) => handleCheckInChange(e.target.value)}
+                    className={`w-full rounded-full border px-4 py-2.5 text-[14px] tabular-nums transition-colors focus:outline-none ${
+                      isNight
+                        ? "border-white/[0.14] bg-[#090e18] text-[#faf6ef] focus:border-[#ebd089] [color-scheme:dark]"
+                        : "border-[#122030]/[0.14] bg-[#faf8f4] text-[#122030] focus:border-[#122030]"
+                    }`}
+                  />
+                </div>
               </div>
 
-              {/* 7 Room Cards */}
-              {ROOMS.map((room) => {
-                const qty = counts[room.id] ?? 0;
-                const coverImage = room.images[0];
-                return (
-                  <article
-                    key={room.id}
-                    className={`grid grid-cols-1 overflow-hidden rounded-[24px] border transition-all duration-500 md:grid-cols-[260px_1fr] lg:grid-cols-[275px_1fr] ${cardSurface}`}
-                  >
-                    {/* Room Photo (Clickable for Multi-Photo Room Details Modal) */}
-                    {coverImage ? (
-                      <button
-                        type="button"
-                        onClick={() => openRoomDetails(room)}
-                        aria-label={`View photos and details for ${room.name}`}
-                        className="group relative min-h-[220px] w-full cursor-pointer overflow-hidden text-left focus:outline-none md:min-h-full"
-                      >
-                        <Image
-                          src={coverImage}
-                          alt={`${room.name} at Villa Jhoana Resort`}
-                          fill
-                          sizes="(max-width: 768px) 100vw, 275px"
-                          quality={90}
-                          className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                        />
-                        {room.images.length > 1 && (
-                          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white backdrop-blur-md">
-                            <Images className="h-3 w-3" />
-                            <span>{room.images.length}</span>
-                          </span>
-                        )}
-                      </button>
-                    ) : (
-                      <div
-                        className={`relative flex min-h-[220px] w-full items-center justify-center overflow-hidden md:min-h-full ${
-                          isNight ? "bg-[#121c30]" : "bg-[#f1ece3]"
-                        }`}
-                      >
-                        <ImageIcon
-                          className={`h-7 w-7 stroke-[1.35] ${
-                            isNight ? "text-white/20" : "text-[#122030]/20"
-                          }`}
-                          aria-hidden="true"
-                        />
-                      </div>
-                    )}
+              <div>
+                <label
+                  htmlFor="check-out-date"
+                  className={`block text-[12px] font-semibold tracking-[0.01em] ${
+                    isNight ? "text-[#e9e4d8]/85" : "text-[#122030]"
+                  }`}
+                >
+                  Check-out
+                </label>
+                <div className="relative mt-2">
+                  <input
+                    id="check-out-date"
+                    type="date"
+                    value={checkOut}
+                    min={checkIn}
+                    onChange={(e) => setCheckOut(e.target.value)}
+                    className={`w-full rounded-full border px-4 py-2.5 text-[14px] tabular-nums transition-colors focus:outline-none ${
+                      isNight
+                        ? "border-white/[0.14] bg-[#090e18] text-[#faf6ef] focus:border-[#ebd089] [color-scheme:dark]"
+                        : "border-[#122030]/[0.14] bg-[#faf8f4] text-[#122030] focus:border-[#122030]"
+                    }`}
+                  />
+                </div>
+              </div>
 
-                    {/* Room Details */}
-                    <div className="flex flex-col p-6 sm:p-7">
-                      {/* Title & Rate Header */}
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
+              {/* Promo Code */}
+              <form onSubmit={handleApplyPromo}>
+                <label
+                  htmlFor="promo-code"
+                  className={`block text-[12px] font-semibold tracking-[0.01em] ${
+                    isNight ? "text-[#e9e4d8]/85" : "text-[#122030]"
+                  }`}
+                >
+                  Promo code
+                </label>
+                <div className="relative mt-2 flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <Tag
+                      className={`pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 opacity-55`}
+                    />
+                    <input
+                      id="promo-code"
+                      type="text"
+                      value={promoInput}
+                      onChange={(e) => setPromoInput(e.target.value)}
+                      placeholder="Enter promo code"
+                      className={`w-full rounded-full border py-2.5 pl-9 pr-3.5 text-[14px] transition-colors focus:outline-none ${
+                        isNight
+                          ? "border-white/[0.14] bg-[#090e18] text-[#faf6ef] placeholder:text-[#d5cfc2]/40 focus:border-[#ebd089]"
+                          : "border-[#122030]/[0.14] bg-[#faf8f4] text-[#122030] placeholder:text-[#64707d]/70 focus:border-[#122030]"
+                      }`}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className={`h-[44px] shrink-0 cursor-pointer rounded-full px-4 text-[13px] font-semibold transition-colors ${
+                      isNight
+                        ? "bg-[#ebd089] text-[#0c1626] hover:bg-[#f4dda0]"
+                        : "bg-[#122030] text-[#faf8f4] hover:bg-[#1e354f]"
+                    }`}
+                  >
+                    Apply
+                  </button>
+                </div>
+              </form>
+
+              {/* Display Currency */}
+              <div>
+                <label
+                  htmlFor="display-currency"
+                  className={`block text-[12px] font-semibold tracking-[0.01em] ${
+                    isNight ? "text-[#e9e4d8]/85" : "text-[#122030]"
+                  }`}
+                >
+                  Display currency
+                </label>
+                <div className="relative mt-2">
+                  <Globe className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 opacity-60" />
+                  <select
+                    id="display-currency"
+                    value={currency}
+                    onChange={(e) =>
+                      setCurrency(e.target.value as CurrencyCode)
+                    }
+                    className={`h-[44px] w-full cursor-pointer appearance-none rounded-full border pl-9 pr-8 text-[14px] font-semibold transition-colors focus:outline-none ${
+                      isNight
+                        ? "border-white/[0.14] bg-[#090e18] text-[#faf6ef] focus:border-[#ebd089]"
+                        : "border-[#122030]/[0.14] bg-[#faf8f4] text-[#122030] focus:border-[#122030]"
+                    }`}
+                  >
+                    {(Object.keys(CURRENCIES) as CurrencyCode[]).map((code) => (
+                      <option key={code} value={code}>
+                        {code} ({CURRENCIES[code].symbol})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Stay Meta Strip: Nights Pill + Applied Promo + Info Note */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[12.5px] font-semibold tabular-nums transition-colors duration-700 ${
+                    isNight
+                      ? "bg-[#ebd089]/15 text-[#ebd089]"
+                      : "bg-[#f1ece3] text-[#122030]"
+                  }`}
+                >
+                  <Calendar className="h-3.5 w-3.5 opacity-80" />
+                  <span>
+                    {nights} {nights === 1 ? "night" : "nights"}
+                  </span>
+                </span>
+
+                {appliedPromo && (
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-semibold ${
+                      isNight
+                        ? "border-[#ebd089]/40 bg-[#ebd089]/10 text-[#ebd089]"
+                        : "border-[#9e1116]/25 bg-[#9e1116]/[0.06] text-[#9e1116]"
+                    }`}
+                  >
+                    <Tag className="h-3 w-3" />
+                    <span>Promo &ldquo;{appliedPromo}&rdquo; noted</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAppliedPromo("");
+                        setPromoInput("");
+                      }}
+                      aria-label="Clear promo code"
+                      className="ml-0.5 cursor-pointer rounded-full p-0.5 hover:bg-black/10"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                )}
+              </div>
+
+              <p
+                className={`text-[12.5px] leading-relaxed transition-colors duration-700 ${
+                  isNight ? "text-[#d5cfc2]/70" : "text-[#5a6472]"
+                }`}
+              >
+                Check-in 2:00 PM · Check-out 12:00 NN · Infants 0–1 yrs stay
+                free
+                {currency !== "PHP"
+                  ? " · Converted rates are indicative (billed in PHP)"
+                  : " · Rates include taxes & fees"}
+              </p>
+            </div>
+          </div>
+
+          {/* 7 Spacious Room Cards */}
+          <div className="mt-7 flex flex-col gap-6">
+            {ROOMS.map((room) => {
+              const isSelected = Boolean(selectedIds[room.id]);
+              const extra = extraGuests[room.id] ?? 0;
+              const coverImage = room.images[0];
+
+              return (
+                <article
+                  key={room.id}
+                  className={`grid grid-cols-1 overflow-hidden rounded-[24px] border transition-all duration-500 md:grid-cols-[310px_1fr] lg:grid-cols-[350px_1fr] ${
+                    isSelected
+                      ? isNight
+                        ? "border-[#ebd089]/45 bg-[#0e1627]/96 shadow-[0_22px_54px_-24px_rgba(0,0,0,0.75)]"
+                        : "border-[#9e1116]/35 bg-white shadow-[0_20px_50px_-24px_rgba(158,17,22,0.16)]"
+                      : cardSurface
+                  }`}
+                >
+                  {/* Room Photo (Clickable for Room Details Modal) */}
+                  {coverImage ? (
+                    <button
+                      type="button"
+                      onClick={() => openRoomDetails(room)}
+                      aria-label={`View photos and details for ${room.name}`}
+                      className="group relative min-h-[240px] w-full cursor-pointer overflow-hidden text-left focus:outline-none md:min-h-full"
+                    >
+                      <Image
+                        src={coverImage}
+                        alt={`${room.name} at Villa Jhoana Resort`}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 350px"
+                        quality={90}
+                        className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                      />
+                      {room.images.length > 1 && (
+                        <span className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-[11.5px] font-semibold tabular-nums text-white backdrop-blur-md">
+                          <Images className="h-3.5 w-3.5" />
+                          <span>{room.images.length} photos</span>
+                        </span>
+                      )}
+                    </button>
+                  ) : (
+                    <div
+                      className={`relative flex min-h-[240px] w-full items-center justify-center overflow-hidden md:min-h-full ${
+                        isNight ? "bg-[#121c30]" : "bg-[#f1ece3]"
+                      }`}
+                    >
+                      <ImageIcon
+                        className={`h-7 w-7 stroke-[1.35] ${
+                          isNight ? "text-white/20" : "text-[#122030]/20"
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </div>
+                  )}
+
+                  {/* Room Content */}
+                  <div className="flex flex-col p-6 sm:p-7 lg:p-8">
+                    {/* Title & Rate Header */}
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2.5">
                           <h2
-                            className={`font-serif text-[25px] font-normal leading-tight tracking-[-0.015em] transition-colors duration-700 sm:text-[27px] ${
+                            className={`font-serif text-[26px] font-normal leading-tight tracking-[-0.015em] transition-colors duration-700 sm:text-[30px] ${
                               isNight ? "text-[#faf6ef]" : "text-[#122030]"
                             }`}
                           >
                             {room.name}
                           </h2>
-                          <p
-                            className={`mt-1.5 text-[12.5px] font-medium transition-colors duration-700 ${
-                              isNight ? "text-[#d5cfc2]/68" : "text-[#64707d]"
-                            }`}
-                          >
-                            Up to {room.guests} guests &nbsp;·&nbsp; {room.beds}{" "}
-                            &nbsp;·&nbsp; Non-refundable
-                          </p>
-                        </div>
-
-                        <div className="shrink-0 text-right">
                           <span
-                            className={`block text-[22px] font-semibold leading-none tabular-nums tracking-[-0.015em] transition-colors duration-700 sm:text-[24px] ${
-                              isNight ? "text-[#ebd089]" : "text-[#122030]"
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                              isNight
+                                ? "bg-white/[0.07] text-[#d5cfc2]/80"
+                                : "bg-[#f4f1ea] text-[#525b66]"
                             }`}
                           >
-                            {formatPeso(room.price)}
-                          </span>
-                          <span
-                            className={`mt-1 block text-[11.5px] transition-colors duration-700 ${
-                              isNight ? "text-[#d5cfc2]/62" : "text-[#64707d]"
-                            }`}
-                          >
-                            per night · {room.guests} guests
+                            1 room unit
                           </span>
                         </div>
-                      </div>
 
-                      {room.promoNote && (
                         <p
-                          className={`mt-2.5 text-[12px] font-medium transition-colors duration-700 ${
-                            isNight ? "text-[#ebd089]/90" : "text-[#9e1116]"
+                          className={`mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium transition-colors duration-700 ${
+                            isNight ? "text-[#d5cfc2]/72" : "text-[#5a6472]"
                           }`}
                         >
-                          {room.promoNote}
+                          <span>Up to {room.guests} guests</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{room.beds}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>Non-refundable</span>
                         </p>
-                      )}
+                      </div>
 
-                      {/* Concise Description */}
+                      <div className="shrink-0 text-left sm:text-right">
+                        <span
+                          className={`block text-[25px] font-semibold leading-none tabular-nums tracking-[-0.015em] transition-colors duration-700 sm:text-[28px] ${
+                            isNight ? "text-[#ebd089]" : "text-[#122030]"
+                          }`}
+                        >
+                          {formatPrice(room.price)}
+                        </span>
+                        <span
+                          className={`mt-1.5 block text-[12px] transition-colors duration-700 ${
+                            isNight ? "text-[#d5cfc2]/65" : "text-[#5a6472]"
+                          }`}
+                        >
+                          per night · {room.guests} adults · incl. taxes
+                        </span>
+                      </div>
+                    </div>
+
+                    {room.promoNote && (
                       <p
-                        className={`mt-3.5 text-[14px] leading-[1.65] transition-colors duration-700 ${
-                          isNight ? "text-[#d5cfc2]/82" : "text-[#4e5866]"
+                        className={`mt-2.5 text-[12.5px] font-medium transition-colors duration-700 ${
+                          isNight ? "text-[#ebd089]" : "text-[#9e1116]"
                         }`}
                       >
-                        {room.description}
+                        {room.promoNote}
                       </p>
+                    )}
 
-                      {/* 2-Column Amenities List */}
-                      <ul className="mt-4 grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-2">
-                        {room.amenities.slice(0, 6).map((amenity) => (
+                    {/* Readable Description */}
+                    <p
+                      className={`mt-3.5 text-[14.5px] leading-[1.7] transition-colors duration-700 ${
+                        isNight ? "text-[#e3ded3]/85" : "text-[#3f4a59]"
+                      }`}
+                    >
+                      {room.description}
+                    </p>
+
+                    {/* Amenities with Soft Circular Icon Badges (matching Services & Facilities) */}
+                    <ul className="mt-5 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                      {room.amenities.slice(0, 6).map((amenity) => {
+                        const Icon = getAmenityIcon(amenity);
+                        return (
                           <li
                             key={amenity}
-                            className={`flex items-center gap-2 text-[13px] transition-colors duration-700 ${
-                              isNight ? "text-[#e9e4d8]/82" : "text-[#2c3b4c]"
+                            className={`flex items-center gap-2.5 text-[13.5px] leading-snug transition-colors duration-700 ${
+                              isNight ? "text-[#e9e4d8]/88" : "text-[#243242]"
                             }`}
                           >
-                            <Check
-                              className={`h-3.5 w-3.5 shrink-0 stroke-[2] ${
-                                isNight ? "text-[#ebd089]" : "text-[#9e1116]"
-                              }`}
+                            <span
+                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${iconBadgeClass}`}
                               aria-hidden="true"
-                            />
+                            >
+                              <Icon className="h-3.5 w-3.5 stroke-[1.75]" />
+                            </span>
                             <span>{amenity}</span>
                           </li>
-                        ))}
-                      </ul>
+                        );
+                      })}
+                    </ul>
 
-                      {/* 1-Unit Room Selection Toggle + View Room Details Footer */}
-                      <div
-                        className={`mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-4 transition-colors duration-700 ${
-                          isNight
-                            ? "border-white/[0.08]"
-                            : "border-[#122030]/[0.08]"
-                        }`}
-                      >
+                    {/* Action Bar: Add Room + Extra Persons + Clear "View room details" Button */}
+                    <div
+                      className={`mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-5 transition-colors duration-700 ${
+                        isNight
+                          ? "border-white/[0.08]"
+                          : "border-[#122030]/[0.08]"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        {/* Primary 1-unit room toggle */}
                         <button
                           type="button"
                           onClick={() => toggleRoom(room.id)}
-                          aria-pressed={qty > 0}
-                          className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-all duration-200 ${
-                            qty > 0
+                          aria-pressed={isSelected}
+                          className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-[13.5px] font-semibold transition-all duration-200 ${
+                            isSelected
                               ? isNight
                                 ? "bg-[#ebd089] text-[#0c1626]"
                                 : "bg-[#9e1116] text-white"
                               : isNight
-                                ? "border border-white/[0.16] bg-[#090e18] text-[#faf6ef] hover:border-[#ebd089] hover:text-[#ebd089]"
-                                : "border border-[#122030]/[0.16] bg-[#faf8f4] text-[#122030] hover:border-[#122030] hover:bg-[#122030] hover:text-[#faf8f4]"
+                                ? "bg-[#faf6ef] text-[#0c1626] hover:bg-[#ebd089]"
+                                : "bg-[#122030] text-[#faf8f4] hover:bg-[#1e354f]"
                           }`}
                         >
-                          {qty > 0 ? (
+                          {isSelected ? (
                             <>
-                              <Check className="h-3.5 w-3.5 stroke-[2.25]" />
+                              <Check className="h-4 w-4 stroke-[2.25]" />
                               <span>Added to stay</span>
                             </>
                           ) : (
                             <>
-                              <Plus className="h-3.5 w-3.5 stroke-[2.25]" />
+                              <Plus className="h-4 w-4 stroke-[2.25]" />
                               <span>Add room</span>
                             </>
                           )}
                         </button>
 
-                        <div className="flex items-center gap-4">
-                          {qty > 0 && (
-                            <span
-                              className={`text-[13.5px] font-semibold tabular-nums ${
-                                isNight ? "text-[#ebd089]" : "text-[#9e1116]"
+                        {/* Extra Guests Stepper (inline & user-friendly) */}
+                        <div
+                          className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[13px] transition-colors ${
+                            extra > 0
+                              ? isNight
+                                ? "border-[#ebd089]/45 bg-[#ebd089]/10 text-[#ebd089]"
+                                : "border-[#9e1116]/30 bg-[#9e1116]/[0.05] text-[#9e1116]"
+                              : isNight
+                                ? "border-white/[0.14] bg-[#090e18]/70 text-[#e3ded3]/85"
+                                : "border-[#122030]/[0.14] bg-[#faf8f4] text-[#2c3b4c]"
+                          }`}
+                        >
+                          <UserPlus className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                          <span className="font-medium">Extra guests</span>
+                          <div className="ml-1 flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => updateExtraGuests(room, -1)}
+                              disabled={extra === 0}
+                              aria-label={`Remove extra guest for ${room.name}`}
+                              className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+                                isNight
+                                  ? "bg-white/10 hover:bg-white/20"
+                                  : "bg-[#122030]/[0.08] hover:bg-[#122030]/[0.16]"
                               }`}
                             >
-                              {formatPeso(room.price * nights)}
+                              <Minus className="h-3 w-3" />
+                            </button>
+                            <span className="min-w-[18px] text-center text-[13px] font-semibold tabular-nums">
+                              {extra}
                             </span>
-                          )}
-
-                          <button
-                            type="button"
-                            onClick={() => openRoomDetails(room)}
-                            className={`cursor-pointer text-[13px] font-semibold transition-colors duration-200 ${
-                              isNight
-                                ? "text-[#ebd089]/90 hover:text-[#fae6b1]"
-                                : "text-[#122030] hover:text-[#9e1116]"
-                            }`}
-                          >
-                            Room details
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => updateExtraGuests(room, 1)}
+                              disabled={extra >= room.maxExtraGuests}
+                              aria-label={`Add extra guest for ${room.name}`}
+                              className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+                                isNight
+                                  ? "bg-white/10 hover:bg-white/20"
+                                  : "bg-[#122030]/[0.08] hover:bg-[#122030]/[0.16]"
+                              }`}
+                            >
+                              <Plus className="h-3 w-3" />
+                            </button>
+                          </div>
                         </div>
                       </div>
+
+                      {/* Clear, unmistakable "View room details" button */}
+                      <div className="flex items-center gap-3">
+                        {isSelected && (
+                          <span
+                            className={`text-[14px] font-semibold tabular-nums ${
+                              isNight ? "text-[#ebd089]" : "text-[#9e1116]"
+                            }`}
+                          >
+                            {formatPrice(room.price * nights)}
+                          </span>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => openRoomDetails(room)}
+                          className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-semibold transition-all duration-200 ${
+                            isNight
+                              ? "border-white/[0.18] bg-white/[0.04] text-[#faf6ef] hover:border-[#ebd089] hover:bg-[#ebd089]/10 hover:text-[#ebd089]"
+                              : "border-[#122030]/[0.18] bg-[#faf8f4] text-[#122030] hover:border-[#122030] hover:bg-[#122030] hover:text-[#faf8f4]"
+                          }`}
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          <span>View room details</span>
+                        </button>
+                      </div>
                     </div>
-                  </article>
-                );
-              })}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
 
-              {/* Bottom Fine Print */}
-              <p
-                className={`pt-2 text-[12.5px] leading-relaxed transition-colors duration-700 ${
-                  isNight ? "text-[#d5cfc2]/60" : "text-[#64707d]"
-                }`}
-              >
-                Rates shown follow our published room rates and include taxes
-                and fees. All rooms are non-refundable. Holiday dates, extra
-                mattresses and extra guests may change the total. The front desk
-                will confirm the final amount when you reserve.
-              </p>
-            </div>
-
-            {/* Right Sticky Sidebar: Your Stay Summary */}
-            <aside className="lg:sticky lg:top-[96px] lg:col-span-4">
-              <div
-                className={`rounded-[24px] border p-6 transition-all duration-700 sm:p-7 ${cardSurface}`}
-              >
+          {/* Non-Sticky Booking Summary Section (at the end of the room list) */}
+          <div
+            id="stay-summary"
+            className={`mt-10 scroll-mt-24 rounded-[24px] border p-6 transition-all duration-700 sm:p-8 ${cardSurface}`}
+          >
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+              {/* Left: Stay Details & Selected Rooms */}
+              <div className="lg:col-span-7">
+                <p
+                  className={`text-[10.5px] font-semibold uppercase tracking-[0.18em] ${
+                    isNight ? "text-[#ebd089]" : "text-[#9e1116]"
+                  }`}
+                >
+                  Booking Estimate
+                </p>
                 <h2
-                  className={`font-serif text-[24px] font-normal tracking-[-0.015em] transition-colors duration-700 ${
+                  className={`font-serif mt-1 text-[28px] font-normal tracking-[-0.015em] ${
                     isNight ? "text-[#faf6ef]" : "text-[#122030]"
                   }`}
                 >
-                  Your stay
+                  Your stay summary
                 </h2>
 
-                {/* Date Summary Box */}
+                {/* Date Summary Strip */}
                 <div
-                  className={`mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-[16px] p-4 transition-colors duration-700 ${
+                  className={`mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-[16px] p-4 ${
                     isNight ? "bg-[#090e18]/80" : "bg-[#f5f1e9]"
                   }`}
                 >
                   <div>
                     <span
-                      className={`block text-[10px] font-semibold uppercase tracking-[0.14em] ${
-                        isNight ? "text-[#d5cfc2]/60" : "text-[#64707d]"
+                      className={`block text-[10.5px] font-semibold uppercase tracking-[0.14em] ${
+                        isNight ? "text-[#d5cfc2]/60" : "text-[#5a6472]"
                       }`}
                     >
-                      In
+                      Check-in
                     </span>
-                    <span className="mt-0.5 block text-[14px] font-semibold">
+                    <span className="mt-0.5 block text-[15px] font-semibold">
                       {formatShortDate(checkIn)}
                     </span>
                     <span
-                      className={`block text-[11.5px] ${
-                        isNight ? "text-[#d5cfc2]/60" : "text-[#64707d]"
+                      className={`block text-[12px] ${
+                        isNight ? "text-[#d5cfc2]/60" : "text-[#5a6472]"
                       }`}
                     >
                       from 2:00 PM
                     </span>
                   </div>
 
-                  <ArrowRight
-                    className={`h-3.5 w-3.5 ${
-                      isNight ? "text-[#d5cfc2]/45" : "text-[#64707d]/60"
-                    }`}
-                  />
+                  <div className="flex flex-col items-center gap-1 px-2">
+                    <ArrowRight
+                      className={`h-4 w-4 ${
+                        isNight ? "text-[#ebd089]/70" : "text-[#9e1116]/70"
+                      }`}
+                    />
+                    <span className="text-[11.5px] font-semibold tabular-nums opacity-75">
+                      {nights} {nights === 1 ? "night" : "nights"}
+                    </span>
+                  </div>
 
                   <div className="text-right">
                     <span
-                      className={`block text-[10px] font-semibold uppercase tracking-[0.14em] ${
-                        isNight ? "text-[#d5cfc2]/60" : "text-[#64707d]"
+                      className={`block text-[10.5px] font-semibold uppercase tracking-[0.14em] ${
+                        isNight ? "text-[#d5cfc2]/60" : "text-[#5a6472]"
                       }`}
                     >
-                      Out
+                      Check-out
                     </span>
-                    <span className="mt-0.5 block text-[14px] font-semibold">
+                    <span className="mt-0.5 block text-[15px] font-semibold">
                       {formatShortDate(checkOut)}
                     </span>
                     <span
-                      className={`block text-[11.5px] ${
-                        isNight ? "text-[#d5cfc2]/60" : "text-[#64707d]"
+                      className={`block text-[12px] ${
+                        isNight ? "text-[#d5cfc2]/60" : "text-[#5a6472]"
                       }`}
                     >
                       until 12:00 NN
@@ -785,124 +1104,141 @@ export function RatesPage() {
                   </div>
                 </div>
 
-                <p
-                  className={`mt-3 text-[12.5px] font-medium tabular-nums ${
-                    isNight ? "text-[#d5cfc2]/72" : "text-[#525b66]"
-                  }`}
-                >
-                  {nights} {nights === 1 ? "night" : "nights"}
-                </p>
-
-                {/* Selected Rooms List */}
-                <div
-                  className={`mt-5 border-t pt-5 transition-colors duration-700 ${
-                    isNight ? "border-white/[0.08]" : "border-[#122030]/[0.08]"
-                  }`}
-                >
-                  <span
-                    className={`block text-[10.5px] font-semibold uppercase tracking-[0.16em] ${
-                      isNight ? "text-[#d5cfc2]/60" : "text-[#64707d]"
-                    }`}
-                  >
-                    Rooms
-                  </span>
-
+                {/* Selected Rooms Breakdown */}
+                <div className="mt-5">
                   {selectedRooms.length === 0 ? (
                     <div
-                      className={`mt-3 rounded-[14px] p-4 text-[13px] leading-relaxed ${
+                      className={`rounded-[16px] p-4 text-[14px] leading-relaxed ${
                         isNight
-                          ? "bg-[#090e18]/65 text-[#d5cfc2]/72"
+                          ? "bg-[#090e18]/65 text-[#d5cfc2]/75"
                           : "bg-[#f5f1e9]/85 text-[#525b66]"
                       }`}
                     >
-                      Choose a room and add it to your stay to see the running
-                      total.
+                      No rooms selected yet. Click{" "}
+                      <strong className="font-semibold">Add room</strong> on any
+                      room above to build your stay estimate.
                     </div>
                   ) : (
-                    <ul className="mt-3 space-y-2.5">
+                    <ul className="divide-y divide-current/10">
                       {selectedRooms.map((item) => (
                         <li
                           key={item.id}
-                          className="flex items-baseline justify-between gap-3 text-[13.5px]"
+                          className="flex flex-wrap items-center justify-between gap-3 py-3 text-[14.5px]"
                         >
-                          <span
-                            className={
-                              isNight ? "text-[#e9e4d8]/90" : "text-[#2c3b4c]"
-                            }
-                          >
-                            {item.qty}× {item.name}
-                          </span>
-                          <span className="shrink-0 font-semibold tabular-nums">
-                            {formatPeso(item.subtotal)}
-                          </span>
+                          <div>
+                            <span className="font-semibold">
+                              1× {item.name}
+                            </span>
+                            <span
+                              className={`ml-2 text-[13px] ${
+                                isNight ? "text-[#d5cfc2]/65" : "text-[#5a6472]"
+                              }`}
+                            >
+                              ({item.guests} guests included
+                              {item.extra > 0
+                                ? ` + ${item.extra} extra ${item.extra === 1 ? "guest" : "guests"}`
+                                : ""}
+                              )
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="font-semibold tabular-nums">
+                              {formatPrice(item.subtotal)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => toggleRoom(item.id)}
+                              aria-label={`Remove ${item.name}`}
+                              className={`cursor-pointer rounded-full p-1 transition-colors ${
+                                isNight
+                                  ? "text-[#d5cfc2]/60 hover:bg-white/10 hover:text-white"
+                                  : "text-[#64707d] hover:bg-[#122030]/[0.08] hover:text-[#122030]"
+                              }`}
+                            >
+                              <X className="h-4 w-4" />
+                            </button>
+                          </div>
                         </li>
                       ))}
                     </ul>
                   )}
                 </div>
+              </div>
 
-                {/* Running Total */}
-                <div
-                  className={`mt-5 flex items-baseline justify-between border-t pt-5 transition-colors duration-700 ${
-                    isNight ? "border-white/[0.08]" : "border-[#122030]/[0.08]"
-                  }`}
-                >
-                  <div>
-                    <span
-                      className={`block text-[11px] font-semibold uppercase tracking-[0.16em] ${
-                        isNight ? "text-[#d5cfc2]/70" : "text-[#525b66]"
-                      }`}
-                    >
-                      Total
-                    </span>
-                    <span
-                      className={`block text-[11.5px] ${
-                        isNight ? "text-[#d5cfc2]/55" : "text-[#64707d]"
-                      }`}
-                    >
-                      Includes taxes and fees
-                    </span>
-                  </div>
+              {/* Right: Total & Direct Reserve Actions */}
+              <div
+                className={`flex flex-col justify-between rounded-[20px] p-6 lg:col-span-5 ${
+                  isNight ? "bg-[#090e18]/75" : "bg-[#faf8f4]"
+                }`}
+              >
+                <div>
                   <span
-                    className={`text-[24px] font-semibold tabular-nums tracking-[-0.015em] ${
-                      isNight ? "text-[#ebd089]" : "text-[#122030]"
+                    className={`block text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                      isNight ? "text-[#d5cfc2]/70" : "text-[#525b66]"
                     }`}
                   >
-                    {formatPeso(totalAmount)}
+                    Estimated Room Total
                   </span>
+                  <div className="mt-2 flex items-baseline gap-2">
+                    <span
+                      className={`text-[32px] font-semibold leading-none tabular-nums tracking-[-0.02em] ${
+                        isNight ? "text-[#ebd089]" : "text-[#122030]"
+                      }`}
+                    >
+                      {formatPrice(totalAmount)}
+                    </span>
+                    <span
+                      className={`text-[12.5px] ${
+                        isNight ? "text-[#d5cfc2]/60" : "text-[#5a6472]"
+                      }`}
+                    >
+                      incl. taxes &amp; fees
+                    </span>
+                  </div>
+
+                  {totalExtraGuests > 0 && (
+                    <p
+                      className={`mt-2.5 text-[12.5px] leading-relaxed ${
+                        isNight ? "text-[#ebd089]/90" : "text-[#9e1116]"
+                      }`}
+                    >
+                      + {totalExtraGuests} extra{" "}
+                      {totalExtraGuests === 1 ? "guest" : "guests"} selected
+                      (extra guest charge confirmed by front desk).
+                    </p>
+                  )}
                 </div>
 
-                {/* Action Buttons */}
                 <div className="mt-6 flex flex-col gap-2.5">
                   <a
                     href="tel:+639174535311"
-                    className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-[13.5px] font-semibold transition-all duration-200 ${
+                    className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-[14px] font-semibold transition-all duration-200 ${
                       isNight
                         ? "bg-[#ebd089] text-[#0c1626] hover:bg-[#f4dda0]"
                         : "bg-[#122030] text-[#faf8f4] hover:bg-[#1c334d]"
                     }`}
                   >
-                    <Phone className="h-3.5 w-3.5" />
+                    <Phone className="h-4 w-4" />
                     <span>Call or text to reserve</span>
                   </a>
 
                   <button
                     type="button"
                     onClick={handleCopySummary}
-                    className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-[13px] font-medium transition-all duration-200 ${
+                    className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-[13.5px] font-semibold transition-all duration-200 ${
                       isNight
-                        ? "border-white/[0.15] text-[#e9e4d8] hover:border-[#ebd089]/60 hover:text-[#ebd089]"
-                        : "border-[#122030]/[0.14] text-[#2c3b4c] hover:border-[#122030]/40 hover:text-[#122030]"
+                        ? "border-white/[0.16] text-[#e9e4d8] hover:border-[#ebd089]/60 hover:text-[#ebd089]"
+                        : "border-[#122030]/[0.16] bg-white text-[#122030] hover:border-[#122030]"
                     }`}
                   >
                     {copied ? (
                       <>
-                        <Check className="h-3.5 w-3.5" />
+                        <Check className="h-4 w-4" />
                         <span>Summary copied</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3.5 w-3.5" />
+                        <Copy className="h-4 w-4" />
                         <span>Copy booking summary</span>
                       </>
                     )}
@@ -910,240 +1246,440 @@ export function RatesPage() {
                 </div>
 
                 <p
-                  className={`mt-4 text-[11.5px] leading-relaxed transition-colors duration-700 ${
-                    isNight ? "text-[#d5cfc2]/58" : "text-[#64707d]"
+                  className={`mt-4 text-[12px] leading-relaxed ${
+                    isNight ? "text-[#d5cfc2]/60" : "text-[#5a6472]"
                   }`}
                 >
-                  Estimates are indicative and confirmed by the front desk. No
-                  online payment needed. Call or text +63 917 453 5311.
+                  No online payment needed. Front desk confirms final total at{" "}
+                  <strong className="font-semibold">+63 917 453 5311</strong>.
+                  Infants 0–1 yrs stay free.
                 </p>
               </div>
-            </aside>
+            </div>
           </div>
+
+          {/* Bottom Fine Print */}
+          <p
+            className={`mt-5 text-[12.5px] leading-relaxed transition-colors duration-700 ${
+              isNight ? "text-[#d5cfc2]/60" : "text-[#64707d]"
+            }`}
+          >
+            Rates shown follow our published room rates and include taxes and
+            fees. All rooms are non-refundable. Holiday dates, extra mattresses
+            and extra guests may change the total.
+          </p>
         </section>
       </main>
 
       <Footer mode={mode} />
 
-      {/* Room Details Modal with Multi-Photo Carousel */}
-      {detailRoom && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${detailRoom.name} details`}
-          onClick={() => setDetailRoom(null)}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#060a12]/80 p-4 backdrop-blur-md sm:p-6"
-        >
+      {/* Sleek Floating Bottom Stay Bar (appears only when >= 1 room is added) */}
+      {selectedRooms.length > 0 && !detailRoom && (
+        <div className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-[820px]">
           <div
-            onClick={(e) => e.stopPropagation()}
-            className={`max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[24px] border p-6 shadow-2xl transition-colors duration-300 sm:p-8 ${
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-full border px-5 py-3 shadow-2xl backdrop-blur-xl transition-colors ${
               isNight
-                ? "border-white/[0.12] bg-[#0e1627] text-[#f8f4ec]"
-                : "border-[#122030]/[0.1] bg-white text-[#122030]"
+                ? "border-[#ebd089]/30 bg-[#0c1424]/95 text-[#faf6ef]"
+                : "border-[#122030]/[0.12] bg-[#122030]/95 text-[#faf8f4]"
             }`}
           >
-            {/* Modal Header */}
-            <div
-              className={`flex items-center justify-between border-b pb-4 ${
-                isNight ? "border-white/[0.08]" : "border-[#122030]/[0.08]"
-              }`}
-            >
-              <span
-                className={`text-[11px] font-semibold uppercase tracking-[0.18em] ${
-                  isNight ? "text-[#ebd089]" : "text-[#9e1116]"
-                }`}
-              >
-                Room Details
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13.5px]">
+              <span className="font-semibold">
+                {selectedRooms.length}{" "}
+                {selectedRooms.length === 1 ? "room" : "rooms"}
+                {totalExtraGuests > 0
+                  ? ` · +${totalExtraGuests} extra`
+                  : ""}
               </span>
-              <button
-                type="button"
-                onClick={() => setDetailRoom(null)}
-                aria-label="Close room details"
-                className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-colors ${
-                  isNight
-                    ? "text-[#e9e4d8] hover:bg-white/10"
-                    : "text-[#122030] hover:bg-[#122030]/[0.06]"
+              <span className="opacity-50">·</span>
+              <span className="opacity-80">
+                {nights} {nights === 1 ? "night" : "nights"}
+              </span>
+              <span className="opacity-50">·</span>
+              <span
+                className={`text-[16px] font-semibold tabular-nums ${
+                  isNight ? "text-[#ebd089]" : "text-[#f5d996]"
                 }`}
               >
-                <X className="h-4.5 w-4.5" />
-              </button>
+                {formatPrice(totalAmount)}
+              </span>
             </div>
 
-            {/* Modal Body */}
-            <div className="mt-6 grid grid-cols-1 gap-7 lg:grid-cols-12">
-              {/* Left: Photo Carousel + Thumbnails */}
-              <div className="lg:col-span-7">
-                {detailRoom.images.length > 0 ? (
-                  <>
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[18px]">
-                      <Image
-                        src={detailRoom.images[detailPhotoIndex]}
-                        alt={`${detailRoom.name} photo ${detailPhotoIndex + 1}`}
-                        fill
-                        sizes="(max-width: 1024px) 92vw, 520px"
-                        quality={92}
-                        className="object-cover"
-                      />
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={scrollToSummary}
+                className="cursor-pointer rounded-full border border-white/20 px-4 py-1.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                Review stay
+              </button>
+              <a
+                href="tel:+639174535311"
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-colors ${
+                  isNight
+                    ? "bg-[#ebd089] text-[#0c1626] hover:bg-[#f4dda0]"
+                    : "bg-[#faf8f4] text-[#122030] hover:bg-white"
+                }`}
+              >
+                <Phone className="h-3.5 w-3.5" />
+                <span>Reserve</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
 
-                      {detailRoom.images.length > 1 && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setDetailPhotoIndex(
-                                (detailPhotoIndex -
-                                  1 +
-                                  detailRoom.images.length) %
-                                  detailRoom.images.length
-                              )
-                            }
-                            aria-label="Previous room photo"
-                            className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65"
-                          >
-                            <ChevronLeft className="h-4.5 w-4.5" />
-                          </button>
+      {/* Wide, Breathable Room Details Modal */}
+      {detailRoom && (() => {
+        const isDetailSelected = Boolean(selectedIds[detailRoom.id]);
+        const detailExtra = extraGuests[detailRoom.id] ?? 0;
 
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setDetailPhotoIndex(
-                                (detailPhotoIndex + 1) %
-                                  detailRoom.images.length
-                              )
-                            }
-                            aria-label="Next room photo"
-                            className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65"
-                          >
-                            <ChevronRight className="h-4.5 w-4.5" />
-                          </button>
-
-                          <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-[11.5px] font-medium tabular-nums text-white backdrop-blur-md">
-                            {detailPhotoIndex + 1} / {detailRoom.images.length}
-                          </span>
-                        </>
-                      )}
-                    </div>
-
-                    {detailRoom.images.length > 1 && (
-                      <div className="mt-3 grid grid-cols-5 gap-2 sm:grid-cols-6">
-                        {detailRoom.images.map((src, idx) => (
-                          <button
-                            key={src}
-                            type="button"
-                            onClick={() => setDetailPhotoIndex(idx)}
-                            aria-label={`Show photo ${idx + 1}`}
-                            className={`relative aspect-[4/3] cursor-pointer overflow-hidden rounded-[10px] transition-all ${
-                              idx === detailPhotoIndex
-                                ? isNight
-                                  ? "ring-2 ring-[#ebd089]"
-                                  : "ring-2 ring-[#122030]"
-                                : "opacity-60 hover:opacity-100"
-                            }`}
-                          >
-                            <Image
-                              src={src}
-                              alt=""
-                              fill
-                              sizes="90px"
-                              quality={75}
-                              className="object-cover"
-                            />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div
-                    className={`flex aspect-[4/3] w-full items-center justify-center rounded-[18px] ${
-                      isNight ? "bg-[#121c30]" : "bg-[#f1ece3]"
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${detailRoom.name} details`}
+            onClick={() => setDetailRoom(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#060a12]/80 p-3 backdrop-blur-md sm:p-6"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className={`flex max-h-[92vh] w-[95vw] max-w-6xl flex-col overflow-hidden rounded-[26px] border shadow-2xl transition-colors duration-300 ${
+                isNight
+                  ? "border-white/[0.12] bg-[#0e1627] text-[#f8f4ec]"
+                  : "border-[#122030]/[0.1] bg-white text-[#122030]"
+              }`}
+            >
+              {/* Modal Top Bar */}
+              <div
+                className={`flex shrink-0 items-center justify-between border-b px-6 py-4 sm:px-8 ${
+                  isNight ? "border-white/[0.08]" : "border-[#122030]/[0.08]"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`text-[11px] font-semibold uppercase tracking-[0.18em] ${
+                      isNight ? "text-[#ebd089]" : "text-[#9e1116]"
                     }`}
                   >
-                    <ImageIcon
-                      className={`h-8 w-8 stroke-[1.35] ${
-                        isNight ? "text-white/20" : "text-[#122030]/20"
-                      }`}
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* Right: Full Room Description & Amenities */}
-              <div className="flex flex-col lg:col-span-5">
-                <h3
-                  className={`font-serif text-[28px] font-normal leading-tight ${
-                    isNight ? "text-[#faf6ef]" : "text-[#122030]"
-                  }`}
-                >
-                  {detailRoom.name}
-                </h3>
-
-                <div
-                  className={`mt-2 flex items-center gap-2 text-[13.5px] font-medium ${
-                    isNight ? "text-[#d5cfc2]/75" : "text-[#525b66]"
-                  }`}
-                >
-                  <BedDouble className="h-4 w-4 opacity-75" />
-                  <span>
-                    {detailRoom.beds} &nbsp;·&nbsp; Up to {detailRoom.guests}{" "}
-                    guests
+                    Room Details
+                  </span>
+                  <span className="opacity-30">·</span>
+                  <span className="text-[13px] font-medium opacity-75">
+                    {detailRoom.name}
                   </span>
                 </div>
 
-                <p
-                  className={`mt-4 text-[14px] leading-[1.7] ${
-                    isNight ? "text-[#d5cfc2]/85" : "text-[#4e5866]"
+                <button
+                  type="button"
+                  onClick={() => setDetailRoom(null)}
+                  aria-label="Close room details"
+                  className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-colors ${
+                    isNight
+                      ? "text-[#e9e4d8] hover:bg-white/10"
+                      : "text-[#122030] hover:bg-[#122030]/[0.06]"
                   }`}
                 >
-                  {detailRoom.fullDetails}
-                </p>
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
 
-                <div
-                  className={`mt-6 border-t pt-5 ${
-                    isNight ? "border-white/[0.08]" : "border-[#122030]/[0.08]"
-                  }`}
-                >
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] opacity-70">
-                    Amenities
-                  </p>
-                  <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
-                    {detailRoom.amenities.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-center gap-2 text-[13.5px]"
+              {/* Modal Scrollable Body */}
+              <div className="overflow-y-auto px-6 py-6 sm:px-8 sm:py-7">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                  {/* Left: Large Photo Carousel + Thumbnails */}
+                  <div className="lg:col-span-7">
+                    {detailRoom.images.length > 0 ? (
+                      <>
+                        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px]">
+                          <Image
+                            src={detailRoom.images[detailPhotoIndex]}
+                            alt={`${detailRoom.name} photo ${detailPhotoIndex + 1}`}
+                            fill
+                            sizes="(max-width: 1024px) 94vw, 660px"
+                            quality={92}
+                            className="object-cover"
+                          />
+
+                          {detailRoom.images.length > 1 && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDetailPhotoIndex(
+                                    (detailPhotoIndex -
+                                      1 +
+                                      detailRoom.images.length) %
+                                      detailRoom.images.length
+                                  )
+                                }
+                                aria-label="Previous room photo"
+                                className="absolute left-3.5 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition-colors hover:bg-black/70"
+                              >
+                                <ChevronLeft className="h-5 w-5" />
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDetailPhotoIndex(
+                                    (detailPhotoIndex + 1) %
+                                      detailRoom.images.length
+                                  )
+                                }
+                                aria-label="Next room photo"
+                                className="absolute right-3.5 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition-colors hover:bg-black/70"
+                              >
+                                <ChevronRight className="h-5 w-5" />
+                              </button>
+
+                              <span className="absolute bottom-3.5 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3.5 py-1 text-[12px] font-medium tabular-nums text-white backdrop-blur-md">
+                                {detailPhotoIndex + 1} /{" "}
+                                {detailRoom.images.length}
+                              </span>
+                            </>
+                          )}
+                        </div>
+
+                        {detailRoom.images.length > 1 && (
+                          <div className="mt-3.5 grid grid-cols-5 gap-2.5 sm:grid-cols-6">
+                            {detailRoom.images.map((src, idx) => (
+                              <button
+                                key={src}
+                                type="button"
+                                onClick={() => setDetailPhotoIndex(idx)}
+                                aria-label={`Show photo ${idx + 1}`}
+                                className={`relative aspect-[4/3] cursor-pointer overflow-hidden rounded-[10px] transition-all ${
+                                  idx === detailPhotoIndex
+                                    ? isNight
+                                      ? "ring-2 ring-[#ebd089]"
+                                      : "ring-2 ring-[#122030]"
+                                    : "opacity-55 hover:opacity-100"
+                                }`}
+                              >
+                                <Image
+                                  src={src}
+                                  alt=""
+                                  fill
+                                  sizes="110px"
+                                  quality={75}
+                                  className="object-cover"
+                                />
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <div
+                        className={`flex aspect-[16/10] w-full items-center justify-center rounded-[20px] ${
+                          isNight ? "bg-[#121c30]" : "bg-[#f1ece3]"
+                        }`}
                       >
-                        <Check
-                          className={`h-3.5 w-3.5 shrink-0 stroke-[2] ${
-                            isNight ? "text-[#ebd089]" : "text-[#9e1116]"
+                        <ImageIcon
+                          className={`h-8 w-8 stroke-[1.35] ${
+                            isNight ? "text-white/20" : "text-[#122030]/20"
                           }`}
                         />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                      </div>
+                    )}
+                  </div>
 
-                <div className="mt-auto flex items-center justify-between gap-4 pt-6">
-                  <div>
-                    <span
-                      className={`block text-[22px] font-semibold leading-none tabular-nums ${
-                        isNight ? "text-[#ebd089]" : "text-[#122030]"
+                  {/* Right: Room Info, Circular-Badge Amenities, Extra Guests */}
+                  <div className="flex flex-col lg:col-span-5">
+                    <h3
+                      className={`font-serif text-[32px] font-normal leading-tight ${
+                        isNight ? "text-[#faf6ef]" : "text-[#122030]"
                       }`}
                     >
-                      {formatPeso(detailRoom.price)}
-                    </span>
-                    <span className="mt-1 block text-[11.5px] opacity-65">
-                      per night · includes taxes &amp; fees
-                    </span>
+                      {detailRoom.name}
+                    </h3>
+
+                    <div
+                      className={`mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[14px] font-medium ${
+                        isNight ? "text-[#d5cfc2]/80" : "text-[#4e5866]"
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <BedDouble className="h-4 w-4 opacity-75" />
+                        {detailRoom.beds}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Users className="h-4 w-4 opacity-75" />
+                        Up to {detailRoom.guests} adults
+                      </span>
+                    </div>
+
+                    {detailRoom.promoNote && (
+                      <p
+                        className={`mt-3 text-[13px] font-semibold ${
+                          isNight ? "text-[#ebd089]" : "text-[#9e1116]"
+                        }`}
+                      >
+                        {detailRoom.promoNote}
+                      </p>
+                    )}
+
+                    <p
+                      className={`mt-4 text-[14.5px] leading-[1.75] ${
+                        isNight ? "text-[#e3ded3]/88" : "text-[#3f4a59]"
+                      }`}
+                    >
+                      {detailRoom.fullDetails}
+                    </p>
+
+                    {/* Amenities with Soft Circular Icons */}
+                    <div
+                      className={`mt-6 border-t pt-5 ${
+                        isNight
+                          ? "border-white/[0.08]"
+                          : "border-[#122030]/[0.08]"
+                      }`}
+                    >
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] opacity-70">
+                        Room Amenities
+                      </p>
+                      <ul className="mt-3.5 grid grid-cols-1 gap-x-4 gap-y-2.5 sm:grid-cols-2">
+                        {detailRoom.amenities.map((item) => {
+                          const Icon = getAmenityIcon(item);
+                          return (
+                            <li
+                              key={item}
+                              className={`flex items-center gap-2.5 text-[13.5px] leading-snug ${
+                                isNight
+                                  ? "text-[#e9e4d8]/90"
+                                  : "text-[#243242]"
+                              }`}
+                            >
+                              <span
+                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${iconBadgeClass}`}
+                                aria-hidden="true"
+                              >
+                                <Icon className="h-3.5 w-3.5 stroke-[1.75]" />
+                              </span>
+                              <span>{item}</span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+
+                    {/* Extra Guests Control inside Modal */}
+                    <div
+                      className={`mt-6 rounded-[16px] border p-4 ${
+                        isNight
+                          ? "border-white/[0.08] bg-[#090e18]/75"
+                          : "border-[#122030]/[0.08] bg-[#faf8f4]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <span className="flex items-center gap-1.5 text-[13.5px] font-semibold">
+                            <UserPlus className="h-4 w-4 opacity-75" />
+                            Extra guests (up to {detailRoom.maxExtraGuests})
+                          </span>
+                          <span
+                            className={`mt-0.5 block text-[12px] ${
+                              isNight ? "text-[#d5cfc2]/65" : "text-[#5a6472]"
+                            }`}
+                          >
+                            Infants 0–1 yrs stay free using existing bedding
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => updateExtraGuests(detailRoom, -1)}
+                            disabled={detailExtra === 0}
+                            aria-label="Decrease extra guests"
+                            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+                              isNight
+                                ? "border-white/15 bg-white/5 hover:bg-white/15"
+                                : "border-[#122030]/15 bg-white hover:bg-[#122030]/[0.06]"
+                            }`}
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="min-w-[20px] text-center text-[14px] font-semibold tabular-nums">
+                            {detailExtra}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => updateExtraGuests(detailRoom, 1)}
+                            disabled={detailExtra >= detailRoom.maxExtraGuests}
+                            aria-label="Increase extra guests"
+                            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+                              isNight
+                                ? "border-white/15 bg-white/5 hover:bg-white/15"
+                                : "border-[#122030]/15 bg-white hover:bg-[#122030]/[0.06]"
+                            }`}
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
+                </div>
+              </div>
+
+              {/* Modal Pinned Footer */}
+              <div
+                className={`flex shrink-0 flex-wrap items-center justify-between gap-4 border-t px-6 py-4 sm:px-8 ${
+                  isNight
+                    ? "border-white/[0.08] bg-[#0a101d]"
+                    : "border-[#122030]/[0.08] bg-[#faf8f4]"
+                }`}
+              >
+                <div>
+                  <span
+                    className={`block text-[24px] font-semibold leading-none tabular-nums ${
+                      isNight ? "text-[#ebd089]" : "text-[#122030]"
+                    }`}
+                  >
+                    {formatPrice(detailRoom.price)}
+                  </span>
+                  <span className="mt-1 block text-[12px] opacity-70">
+                    per night · {detailRoom.guests} guests · includes taxes
+                    &amp; fees
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => toggleRoom(detailRoom.id)}
+                    className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-[13.5px] font-semibold transition-all ${
+                      isDetailSelected
+                        ? isNight
+                          ? "bg-[#ebd089] text-[#0c1626]"
+                          : "bg-[#9e1116] text-white"
+                        : isNight
+                          ? "bg-[#faf6ef] text-[#0c1626] hover:bg-[#ebd089]"
+                          : "bg-[#122030] text-[#faf8f4] hover:bg-[#1c334d]"
+                    }`}
+                  >
+                    {isDetailSelected ? (
+                      <>
+                        <Check className="h-4 w-4 stroke-[2.25]" />
+                        <span>Added to stay</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="h-4 w-4 stroke-[2.25]" />
+                        <span>Add room</span>
+                      </>
+                    )}
+                  </button>
 
                   <button
                     type="button"
                     onClick={() => setDetailRoom(null)}
-                    className={`cursor-pointer rounded-full px-5 py-2.5 text-[13px] font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-full border px-5 py-2.5 text-[13.5px] font-semibold transition-colors ${
                       isNight
-                        ? "bg-[#ebd089] text-[#0c1626] hover:bg-[#f4dda0]"
-                        : "bg-[#122030] text-[#faf8f4] hover:bg-[#1c334d]"
+                        ? "border-white/[0.16] text-[#e9e4d8] hover:bg-white/10"
+                        : "border-[#122030]/[0.16] bg-white text-[#122030] hover:bg-[#122030]/[0.05]"
                     }`}
                   >
                     Close
@@ -1152,8 +1688,8 @@ export function RatesPage() {
               </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
