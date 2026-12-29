@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { ThemeMode } from "./Hero";
 
@@ -117,8 +118,8 @@ export function WelcomeSection({ mode }: WelcomeSectionProps) {
               </p>
             </div>
 
-            <a
-              href="#location"
+            <Link
+              href="/location"
               className={`group mt-7 inline-flex items-center gap-1.5 text-[13px] font-semibold tracking-[0.01em] transition-colors duration-200 ${
                 isNight
                   ? "text-[#f2d282] hover:text-[#fae6b1]"
@@ -127,7 +128,7 @@ export function WelcomeSection({ mode }: WelcomeSectionProps) {
             >
               <span>Find us in Angono</span>
               <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </a>
+            </Link>
           </div>
 
           {/* Right 3-Photo Auto-Rotating & Clickable Day / Night Collage */}

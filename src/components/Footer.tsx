@@ -15,7 +15,7 @@ const EXPLORE_LINKS = [
   { label: "Rates", href: "/rates" },
   { label: "Gallery", href: "/gallery" },
   { label: "Packages", href: "/#packages" },
-  { label: "Location", href: "/#location" },
+  { label: "Location", href: "/location" },
   { label: "Feedback", href: "/#about" },
   { label: "Contact", href: "/#contact" },
 ];
