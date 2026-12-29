@@ -284,6 +284,30 @@ const GALLERY_SLOTS: GallerySlot[] = [
     src: "/images/rooms/deluxe-c-7.jpeg",
     alt: "Deluxe C private tiled shower bathroom",
   },
+  {
+    id: "room-18",
+    category: "rooms",
+    src: "/images/rooms/family-1.jpeg",
+    alt: "Family Room wide view with coffered ceiling, twin beds, and wardrobe",
+  },
+  {
+    id: "room-19",
+    category: "rooms",
+    src: "/images/rooms/family-2.jpeg",
+    alt: "Family Room beds with warm gray walls and framed artwork",
+  },
+  {
+    id: "room-20",
+    category: "rooms",
+    src: "/images/rooms/family-4.jpeg",
+    alt: "Embroidered Villa Jhoana Resort towels in Family Room",
+  },
+  {
+    id: "room-21",
+    category: "rooms",
+    src: "/images/rooms/family-5.jpeg",
+    alt: "Family Room spacious tiled bathroom with bathtub and shower",
+  },
 ];
 
 const FILTER_TABS: { id: GalleryCategory; label: string }[] = [
