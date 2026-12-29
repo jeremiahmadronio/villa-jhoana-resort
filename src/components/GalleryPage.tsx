@@ -185,8 +185,14 @@ const GALLERY_SLOTS: GallerySlot[] = [
   {
     id: "room-05",
     category: "rooms",
-    src: "/images/rooms/presidential-5.jpeg",
-    alt: "Suite bathroom with built-in bathtub and shower",
+    src: "/images/rooms/presidential-bath-1.jpeg",
+    alt: "Presidential Suite spa bathroom with raised Jacuzzi tub and glass-block steps",
+  },
+  {
+    id: "room-05b",
+    category: "rooms",
+    src: "/images/rooms/presidential-bath-2.jpeg",
+    alt: "Presidential Suite bathroom with hydro-massage shower and skylight ceiling",
   },
   {
     id: "room-06",
