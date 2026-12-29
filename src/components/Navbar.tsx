@@ -18,7 +18,7 @@ const NAV_LINKS = [
   { label: "Packages", href: "/packages" },
   { label: "Location", href: "/location" },
   { label: "Feedback", href: "/feedback" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export function Navbar({ transparentAtTop = false }: NavbarProps) {
