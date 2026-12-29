@@ -69,14 +69,14 @@ export function RoomsSection({ mode }: RoomsSectionProps) {
               The Rooms
             </p>
             <h2
-              className={`font-serif mt-2.5 text-[clamp(2.15rem,3.5vw,3.25rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 ${
+              className={`font-serif mt-2 text-[clamp(1.65rem,6vw,2.15rem)] font-normal leading-[1.1] tracking-[-0.02em] transition-colors duration-700 sm:mt-2.5 sm:text-[clamp(2.15rem,3.5vw,3.25rem)] sm:leading-[1.08] ${
                 isNight ? "text-[#faf6ef]" : "text-[#122030]"
               }`}
             >
               Seven rooms. Pick your pace.
             </h2>
             <p
-              className={`mt-3.5 text-[14.5px] leading-[1.7] transition-colors duration-700 ${
+              className={`mt-2.5 text-[13.5px] leading-[1.65] transition-colors duration-700 sm:mt-3.5 sm:text-[14.5px] sm:leading-[1.7] ${
                 isNight ? "text-[#d5cfc2]/78" : "text-[#4e5866]"
               }`}
             >

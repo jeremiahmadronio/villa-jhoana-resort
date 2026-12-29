@@ -86,7 +86,7 @@ export function WelcomeSection({ mode }: WelcomeSectionProps) {
             </p>
 
             <h2
-              className={`font-serif mt-3.5 max-w-[540px] text-[clamp(2.2rem,3.4vw,3.25rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 ${
+              className={`font-serif mt-2.5 max-w-[540px] text-[clamp(1.65rem,6vw,2.15rem)] font-normal leading-[1.1] tracking-[-0.02em] transition-colors duration-700 sm:mt-3.5 sm:text-[clamp(2.15rem,3.4vw,3.25rem)] sm:leading-[1.08] ${
                 isNight ? "text-[#faf6ef]" : "text-[#122030]"
               }`}
             >
@@ -94,7 +94,7 @@ export function WelcomeSection({ mode }: WelcomeSectionProps) {
             </h2>
 
             <div
-              className={`mt-5 max-w-[540px] space-y-4 text-[14.5px] leading-[1.7] transition-colors duration-700 sm:text-[15px] ${
+              className={`mt-4 max-w-[540px] space-y-3.5 text-[13.5px] leading-[1.68] transition-colors duration-700 sm:mt-5 sm:space-y-4 sm:text-[15px] sm:leading-[1.7] ${
                 isNight ? "text-[#d5cfc2]/82" : "text-[#525b66]"
               }`}
             >

@@ -43,7 +43,7 @@ export function VisitSection({ mode }: VisitSectionProps) {
             </p>
 
             <h2
-              className={`font-serif mt-3 text-[clamp(2.4rem,4.1vw,3.75rem)] font-normal leading-[1.05] tracking-[-0.02em] transition-colors duration-700 ${
+              className={`font-serif mt-2.5 text-[clamp(1.75rem,6.5vw,2.25rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 sm:mt-3 sm:text-[clamp(2.35rem,4.1vw,3.75rem)] sm:leading-[1.05] ${
                 isNight ? "text-[#faf6ef]" : "text-[#122030]"
               }`}
             >
@@ -53,7 +53,7 @@ export function VisitSection({ mode }: VisitSectionProps) {
             </h2>
 
             <p
-              className={`mt-5 max-w-[460px] text-[15px] leading-[1.7] transition-colors duration-700 ${
+              className={`mt-4 max-w-[460px] text-[13.5px] leading-[1.68] transition-colors duration-700 sm:mt-5 sm:text-[15px] sm:leading-[1.7] ${
                 isNight ? "text-[#d5cfc2]/82" : "text-[#4e5866]"
               }`}
             >

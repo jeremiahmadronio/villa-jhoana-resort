@@ -143,6 +143,7 @@ export function BookingPage() {
   const [agreedPolicies, setAgreedPolicies] = useState(false);
   const [referenceCode, setReferenceCode] = useState<string | null>(null);
   const [copiedRef, setCopiedRef] = useState(false);
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
 
   const totalIncludedGuests = useMemo(
     () => (booking ? booking.rooms.reduce((s, r) => s + r.guests, 0) : 0),
@@ -176,6 +177,10 @@ export function BookingPage() {
     }
     if (email.trim().toLowerCase() !== confirmEmail.trim().toLowerCase()) {
       setFormError("Email addresses do not match.");
+      return;
+    }
+    if (phone.length !== 10) {
+      setFormError("Please enter a valid 10-digit mobile number.");
       return;
     }
     setFormError("");
@@ -256,15 +261,15 @@ export function BookingPage() {
       <Navbar />
 
       <main className="flex-1 pt-[76px]">
-        {/* Header & 3-Step Progress Stepper */}
+        {/* Header & Responsive Progress Stepper */}
         <section
           className={`border-b transition-colors duration-700 ${
             isNight ? "border-white/[0.08]" : "border-[#122030]/[0.08]"
           }`}
         >
-          <div className="mx-auto max-w-[1280px] px-5 pb-5 pt-6 sm:px-8 lg:px-10">
+          <div className="mx-auto max-w-[1280px] px-4 py-4 sm:px-8 sm:pb-5 sm:pt-6 lg:px-10">
             <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-              <div>
+              <div className={booking && !referenceCode ? "hidden sm:block" : ""}>
                 <p
                   className={`text-[10px] font-semibold uppercase tracking-[0.18em] ${
                     isNight ? "text-[#ebd089]" : "text-[#9e1116]"
@@ -273,7 +278,7 @@ export function BookingPage() {
                   Reservation Request
                 </p>
                 <h1
-                  className={`font-serif mt-1 text-[clamp(1.75rem,2.6vw,2.4rem)] font-normal leading-tight tracking-[-0.02em] ${
+                  className={`font-serif mt-1 text-[clamp(1.65rem,5vw,2.4rem)] font-normal leading-tight tracking-[-0.02em] ${
                     isNight ? "text-[#faf6ef]" : "text-[#122030]"
                   }`}
                 >
@@ -281,9 +286,39 @@ export function BookingPage() {
                 </h1>
               </div>
 
-              {/* 3-Step Stepper */}
+              {/* Compact Mobile 1-Row Progress Bar */}
               {booking && !referenceCode && (
-                <ol className="flex flex-wrap items-center gap-3 sm:gap-5">
+                <div className="sm:hidden">
+                  <div className="flex items-center justify-between text-[12.5px] font-semibold">
+                    <span
+                      className={isNight ? "text-[#ebd089]" : "text-[#9e1116]"}
+                    >
+                      Step {step} of 3
+                    </span>
+                    <span>{STEPS[step - 1].label}</span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-3 gap-1.5">
+                    {STEPS.map((item) => (
+                      <span
+                        key={item.num}
+                        className={`h-1.5 rounded-full transition-colors ${
+                          step >= item.num
+                            ? isNight
+                              ? "bg-[#ebd089]"
+                              : "bg-[#122030]"
+                            : isNight
+                              ? "bg-white/15"
+                              : "bg-[#122030]/12"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Full 3-Step Horizontal Stepper (sm+) */}
+              {booking && !referenceCode && (
+                <ol className="hidden flex-wrap items-center gap-5 sm:flex">
                   {STEPS.map((item, idx) => {
                     const isCompleted = step > item.num;
                     const isCurrent = step === item.num;
@@ -621,18 +656,18 @@ export function BookingPage() {
                 {step === 2 && (
                   <form
                     onSubmit={handleNextFromGuestDetails}
-                    className="flex flex-col gap-5"
+                    className="flex flex-col gap-4 sm:gap-5"
                   >
-                    <div className={`rounded-[24px] border p-6 sm:p-8 ${cardSurface}`}>
-                      <h2 className="font-serif text-[25px] font-normal">
+                    <div className={`rounded-[22px] border p-5 sm:rounded-[24px] sm:p-8 ${cardSurface}`}>
+                      <h2 className="font-serif text-[23px] font-normal sm:text-[25px]">
                         Guest Details
                       </h2>
 
-                      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-5 sm:gap-4">
                         <div>
                           <label
                             htmlFor="bk-first"
-                            className="mb-1.5 block text-[13px] font-medium"
+                            className="mb-1.5 block text-[12.5px] font-semibold sm:text-[13px]"
                           >
                             First name{" "}
                             <span
@@ -657,7 +692,7 @@ export function BookingPage() {
                         <div>
                           <label
                             htmlFor="bk-last"
-                            className="mb-1.5 block text-[13px] font-medium"
+                            className="mb-1.5 block text-[12.5px] font-semibold sm:text-[13px]"
                           >
                             Last name{" "}
                             <span
@@ -679,10 +714,10 @@ export function BookingPage() {
                           />
                         </div>
 
-                        <div>
+                        <div className="col-span-2 sm:col-span-1">
                           <label
                             htmlFor="bk-email"
-                            className="mb-1.5 block text-[13px] font-medium"
+                            className="mb-1.5 block text-[12.5px] font-semibold sm:text-[13px]"
                           >
                             Email{" "}
                             <span
@@ -704,10 +739,10 @@ export function BookingPage() {
                           />
                         </div>
 
-                        <div>
+                        <div className="col-span-2 sm:col-span-1">
                           <label
                             htmlFor="bk-confirm-email"
-                            className="mb-1.5 block text-[13px] font-medium"
+                            className="mb-1.5 block text-[12.5px] font-semibold sm:text-[13px]"
                           >
                             Retype email{" "}
                             <span
@@ -759,10 +794,10 @@ export function BookingPage() {
                           )}
                         </div>
 
-                        <div>
+                        <div className="col-span-2 sm:col-span-1">
                           <label
                             htmlFor="bk-phone"
-                            className="mb-1.5 block text-[13px] font-medium"
+                            className="mb-1.5 block text-[12.5px] font-semibold sm:text-[13px]"
                           >
                             Contact phone{" "}
                             <span
@@ -807,10 +842,18 @@ export function BookingPage() {
                             <input
                               id="bk-phone"
                               type="tel"
+                              inputMode="numeric"
+                              maxLength={10}
                               required
                               value={phone}
-                              onChange={(e) => setPhone(e.target.value)}
-                              placeholder="917 453 5311"
+                              onChange={(e) => {
+                                const digits = e.target.value
+                                  .replace(/\D/g, "")
+                                  .slice(0, 10);
+                                setPhone(digits);
+                                if (formError) setFormError("");
+                              }}
+                              placeholder="9174535311"
                               className={`w-full bg-transparent px-3.5 py-2.5 text-[14.5px] tabular-nums focus:outline-none ${
                                 isNight
                                   ? "text-[#faf6ef] placeholder:text-[#d5cfc2]/55"
@@ -818,12 +861,21 @@ export function BookingPage() {
                               }`}
                             />
                           </div>
+                          {phone.length > 0 && phone.length < 10 && (
+                            <p
+                              className={`mt-1 text-[11.5px] font-medium ${
+                                isNight ? "text-[#d5cfc2]/75" : "text-[#5a6472]"
+                              }`}
+                            >
+                              {phone.length}/10 digits
+                            </p>
+                          )}
                         </div>
 
-                        <div>
+                        <div className="col-span-2 sm:col-span-1">
                           <label
                             htmlFor="bk-country"
-                            className="mb-1.5 block text-[13px] font-medium"
+                            className="mb-1.5 block text-[12.5px] font-semibold sm:text-[13px]"
                           >
                             Country{" "}
                             <span
@@ -1034,12 +1086,45 @@ export function BookingPage() {
                 )}
               </div>
 
-              {/* Right 4 Columns: Clean Booking Summary */}
+              {/* Right 4 Columns: Clean Booking Summary (collapsible on mobile, always open on lg) */}
               <aside className="lg:col-span-4">
-                <div className={`rounded-[24px] border p-6 sm:p-7 ${cardSurface}`}>
-                  <h2 className="font-serif text-[23px] font-normal">
-                    Booking Summary
-                  </h2>
+                <div className={`rounded-[22px] border p-5 sm:rounded-[24px] sm:p-7 ${cardSurface}`}>
+                  <button
+                    type="button"
+                    onClick={() => setMobileSummaryOpen((prev) => !prev)}
+                    aria-expanded={mobileSummaryOpen}
+                    className="flex w-full cursor-pointer items-center justify-between gap-3 text-left lg:pointer-events-none"
+                  >
+                    <div>
+                      <h2 className="font-serif text-[21px] font-normal sm:text-[23px]">
+                        Booking Summary
+                      </h2>
+                      <p
+                        className={`text-[12px] lg:hidden ${
+                          isNight ? "text-[#d5cfc2]/75" : "text-[#5a6472]"
+                        }`}
+                      >
+                        {booking.rooms.length}{" "}
+                        {booking.rooms.length === 1 ? "room" : "rooms"} ·{" "}
+                        {booking.nights}{" "}
+                        {booking.nights === 1 ? "night" : "nights"} ·{" "}
+                        {mobileSummaryOpen ? "Hide details" : "Tap to view"}
+                      </p>
+                    </div>
+                    <span
+                      className={`text-[20px] font-semibold tabular-nums lg:hidden ${
+                        isNight ? "text-[#ebd089]" : "text-[#122030]"
+                      }`}
+                    >
+                      {formatPeso(booking.totalPhp)}
+                    </span>
+                  </button>
+
+                  <div
+                    className={`${
+                      mobileSummaryOpen ? "mt-4 block" : "hidden"
+                    } lg:mt-0 lg:block`}
+                  >
 
                   {firstName.trim() && lastName.trim() && (
                     <p className="mt-2 text-[14px] font-semibold">
@@ -1167,6 +1252,7 @@ export function BookingPage() {
                     >
                       {formatPeso(booking.totalPhp)}
                     </span>
+                  </div>
                   </div>
                 </div>
               </aside>

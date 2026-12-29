@@ -63,7 +63,7 @@ export function ExperiencesSection({ mode }: ExperiencesSectionProps) {
               More Than a Room
             </p>
             <h2
-              className={`font-serif mt-3 text-[clamp(2.2rem,3.6vw,3.35rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 ${isNight ? "text-[#faf6ef]" : "text-[#122030]"
+              className={`font-serif mt-2.5 text-[clamp(1.65rem,6vw,2.15rem)] font-normal leading-[1.1] tracking-[-0.02em] transition-colors duration-700 sm:mt-3 sm:text-[clamp(2.15rem,3.6vw,3.35rem)] sm:leading-[1.08] ${isNight ? "text-[#faf6ef]" : "text-[#122030]"
                 }`}
             >
               Days by the water, evenings
@@ -118,7 +118,7 @@ export function ExperiencesSection({ mode }: ExperiencesSectionProps) {
 
                 {/* Editorial Serif Title */}
                 <h3
-                  className={`font-serif mt-4 text-[clamp(1.9rem,2.6vw,2.4rem)] font-normal leading-[1.1] tracking-[-0.015em] transition-colors duration-700 ${isNight ? "text-[#faf6ef]" : "text-[#122030]"
+                  className={`font-serif mt-3 text-[23px] font-normal leading-[1.12] tracking-[-0.015em] transition-colors duration-700 sm:mt-4 sm:text-[clamp(1.9rem,2.6vw,2.4rem)] ${isNight ? "text-[#faf6ef]" : "text-[#122030]"
                     }`}
                 >
                   {item.title}
@@ -126,7 +126,7 @@ export function ExperiencesSection({ mode }: ExperiencesSectionProps) {
 
                 {/* Concise 2-Line Description */}
                 <p
-                  className={`mt-3 text-[14.5px] leading-[1.68] transition-colors duration-700 sm:text-[15px] ${isNight ? "text-[#d5cfc2]/80" : "text-[#525b66]"
+                  className={`mt-2.5 text-[13.5px] leading-[1.65] transition-colors duration-700 sm:mt-3 sm:text-[15px] sm:leading-[1.68] ${isNight ? "text-[#d5cfc2]/80" : "text-[#525b66]"
                     }`}
                 >
                   {item.description}
