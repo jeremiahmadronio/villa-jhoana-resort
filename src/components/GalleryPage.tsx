@@ -18,89 +18,173 @@ type GalleryCategory = "all" | "general" | "rooms";
 interface GallerySlot {
   id: string;
   category: "general" | "rooms";
-  daySrc?: string;
-  nightSrc?: string;
+  src?: string;
   alt: string;
-  objectPosition?: string;
+  featured?: boolean;
 }
 
 const GALLERY_SLOTS: GallerySlot[] = [
-  // General / Around the Resort (4 real Day/Night pairs + 3 clean placeholders)
+  // ── GENERAL: 1. Iconic Pool & Villa Views ─────────────────────────────────
   {
-    id: "gen-1",
+    id: "gen-01",
     category: "general",
-    daySrc: "/images/hero-day.jpeg",
-    nightSrc: "/images/hero-night.jpeg",
-    alt: "Villa Jhoana Resort facade, lagoon pool, and red water slide",
-    objectPosition: "object-[center_60%]",
+    src: "/images/gallery/gen-01-pool-golden.jpeg",
+    alt: "Villa Jhoana Resort lagoon pool, jacuzzi, and orange slide at golden hour",
+    featured: true,
   },
   {
-    id: "gen-2",
+    id: "gen-02",
     category: "general",
-    daySrc: "/images/about-pool-day.jpeg",
-    nightSrc: "/images/about-pool-night.jpeg",
-    alt: "Main swimming pool and slides at Villa Jhoana Resort",
+    src: "/images/gallery/gen-02-pool-grotto.jpeg",
+    alt: "Swimming pool with rock waterfall grotto and water slides",
   },
   {
-    id: "gen-3",
+    id: "gen-03",
     category: "general",
-    daySrc: "/images/about-slides-day.jpeg",
-    nightSrc: "/images/about-slides-night.jpeg",
-    alt: "Kiddie pool and orange water slide overview",
-    objectPosition: "object-[center_62%]",
+    src: "/images/gallery/gen-03-villa-pool-day.jpeg",
+    alt: "Daytime view of Villa Jhoana Resort facade, turquoise pool, and slides",
   },
   {
-    id: "gen-4",
+    id: "gen-04",
     category: "general",
-    daySrc: "/images/about-villa-day.jpeg",
-    nightSrc: "/images/about-villa-night.jpeg",
-    alt: "Resort villa facade with rock waterfall grotto",
-    objectPosition: "object-[center_45%]",
+    src: "/images/gallery/gen-04-villa-pool-night.jpeg",
+    alt: "Illuminated night view of Villa Jhoana Resort and glowing lagoon pool",
   },
   {
-    id: "gen-5",
+    id: "gen-05",
     category: "general",
-    alt: "Resort grounds photo placeholder",
+    src: "/images/gallery/gen-05-villa-facade.jpeg",
+    alt: "Villa Jhoana Resort main facade with arched windows and columns",
   },
-  // Rooms (3 real room photos + 2 clean placeholders)
+
+  // ── GENERAL: 2. Exterior Arrival & Entrance ───────────────────────────────
   {
-    id: "room-1",
+    id: "gen-06",
+    category: "general",
+    src: "/images/gallery/gen-06-villa-entrance.jpeg",
+    alt: "Front portico and entrance of Villa Jhoana Resort",
+  },
+  {
+    id: "gen-07",
+    category: "general",
+    src: "/images/gallery/gen-07-resort-gate.jpeg",
+    alt: "Street-side view of Villa Jhoana Resort perimeter and main gate",
+  },
+
+  // ── GENERAL: 3. Grand Lobby, Staircase, Function Hall & Bar ───────────────
+  {
+    id: "gen-08",
+    category: "general",
+    src: "/images/gallery/gen-08-lobby-chandelier.jpeg",
+    alt: "Grand crystal chandelier and twin curved staircase in the villa lobby",
+    featured: true,
+  },
+  {
+    id: "gen-09",
+    category: "general",
+    src: "/images/gallery/gen-09-grand-staircase.jpeg",
+    alt: "Twin curved wooden staircase leading to the upper level",
+  },
+  {
+    id: "gen-10",
+    category: "general",
+    src: "/images/gallery/gen-10-function-hall.jpeg",
+    alt: "Indoor function hall with chandelier, marble columns, piano, and murals",
+  },
+  {
+    id: "gen-11",
+    category: "general",
+    src: "/images/gallery/gen-11-upper-lounge.jpeg",
+    alt: "Upper-level lounge with curved wooden ceiling beams and seating area",
+  },
+  {
+    id: "gen-12",
+    category: "general",
+    src: "/images/gallery/gen-12-reception-lounge.jpeg",
+    alt: "Villa Jhoana Resort reception lounge with rattan sofa set",
+  },
+  {
+    id: "gen-13",
+    category: "general",
+    src: "/images/gallery/gen-13-aqua-bar.jpeg",
+    alt: "Aqua Bar counter inside Villa Jhoana Resort",
+  },
+
+  // ── GENERAL: 4. Dining, Pavilion Tables & Umbrella Cottages (Grouped) ─────
+  {
+    id: "gen-14",
+    category: "general",
+    src: "/images/gallery/gen-14-indoor-dining.jpeg",
+    alt: "Indoor dining area with rattan tables and chairs by the sunlit glass doors",
+  },
+  {
+    id: "gen-15",
+    category: "general",
+    src: "/images/gallery/gen-15-pavilion-tables-1.jpeg",
+    alt: "Covered outdoor pavilion with banquet tables and chairs",
+  },
+  {
+    id: "gen-16",
+    category: "general",
+    src: "/images/gallery/gen-16-pavilion-tables-2.jpeg",
+    alt: "Shaded poolside pavilion seating overlooking the umbrella cottages",
+  },
+  {
+    id: "gen-17",
+    category: "general",
+    src: "/images/gallery/gen-17-umbrella-cottages-1.jpeg",
+    alt: "Blue umbrella cottages with round tiled tables by the villa",
+  },
+  {
+    id: "gen-18",
+    category: "general",
+    src: "/images/gallery/gen-18-umbrella-cottages-2.jpeg",
+    alt: "Outdoor umbrella tables beside the water slide tower",
+  },
+  {
+    id: "gen-19",
+    category: "general",
+    src: "/images/gallery/gen-19-umbrella-table.jpeg",
+    alt: "Close-up of shaded umbrella cottage table and chairs",
+  },
+
+  // ── GENERAL: 5. Poolside Facilities ───────────────────────────────────────
+  {
+    id: "gen-20",
+    category: "general",
+    src: "/images/gallery/gen-20-shower-rooms.jpeg",
+    alt: "Poolside shower and changing rooms beneath the water slides",
+  },
+
+  // ── ROOMS (3 Real Photos + 2 Clean Placeholders) ──────────────────────────
+  {
+    id: "room-01",
     category: "rooms",
-    daySrc: "/images/room-family.jpeg",
+    src: "/images/room-family.jpeg",
     alt: "Spacious guest suite with ornate gold-carved bed and arched nook",
+    featured: true,
   },
   {
-    id: "room-2",
+    id: "room-02",
     category: "rooms",
-    daySrc: "/images/room-presidential.jpeg",
+    src: "/images/room-presidential.jpeg",
     alt: "Suite featuring royal gold-carved bed, coffee-and-tea station, and woven armchair",
   },
   {
-    id: "room-3",
+    id: "room-03",
     category: "rooms",
-    daySrc: "/images/room-deluxe-b.jpeg",
+    src: "/images/room-deluxe-b.jpeg",
     alt: "Guest room with two queen beds, vanity mirror, and flat-screen TV",
   },
   {
-    id: "room-4",
+    id: "room-04",
     category: "rooms",
     alt: "Guest room photo placeholder",
   },
   {
-    id: "room-5",
+    id: "room-05",
     category: "rooms",
     alt: "Guest room photo placeholder",
-  },
-  // Additional General Placeholders
-  {
-    id: "gen-6",
-    category: "general",
-    alt: "Lobby and staircase photo placeholder",
-  },
-  {
-    id: "gen-7",
-    category: "general",
-    alt: "Function hall and veranda photo placeholder",
   },
 ];
 
@@ -123,7 +207,7 @@ export function GalleryPage() {
   }, [category]);
 
   const realVisibleSlots = useMemo(
-    () => visibleSlots.filter((slot) => Boolean(slot.daySrc)),
+    () => visibleSlots.filter((slot) => Boolean(slot.src)),
     [visibleSlots]
   );
 
@@ -163,24 +247,24 @@ export function GalleryPage() {
       <Navbar />
 
       <main className="flex-1 pt-[76px]">
-        {/* Editorial Page Header */}
+        {/* Compact Editorial Page Header */}
         <section
           className={`border-b transition-colors duration-700 ${
             isNight ? "border-white/[0.08]" : "border-[#122030]/[0.08]"
           }`}
         >
-          <div className="mx-auto max-w-[1280px] px-5 pb-12 pt-14 sm:px-8 sm:pb-14 sm:pt-16 lg:px-10 lg:pb-16 lg:pt-20">
-            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-              <div className="max-w-[600px]">
+          <div className="mx-auto max-w-[1280px] px-5 pb-6 pt-7 sm:px-8 sm:pb-7 sm:pt-8 lg:px-10">
+            <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
+              <div>
                 <p
-                  className={`text-[10.5px] font-semibold uppercase tracking-[0.18em] transition-colors duration-700 ${
+                  className={`text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors duration-700 ${
                     isNight ? "text-[#ebd089]" : "text-[#9e1116]"
                   }`}
                 >
                   Gallery
                 </p>
                 <h1
-                  className={`font-serif mt-3 text-[clamp(2.35rem,4.2vw,3.65rem)] font-normal leading-[1.06] tracking-[-0.02em] transition-colors duration-700 ${
+                  className={`font-serif mt-1.5 text-[clamp(1.9rem,3vw,2.75rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 ${
                     isNight ? "text-[#faf6ef]" : "text-[#122030]"
                   }`}
                 >
@@ -189,8 +273,8 @@ export function GalleryPage() {
               </div>
 
               <p
-                className={`max-w-[320px] text-[14px] leading-[1.68] transition-colors duration-700 lg:text-right ${
-                  isNight ? "text-[#d5cfc2]/78" : "text-[#525b66]"
+                className={`max-w-[300px] text-[13.5px] leading-[1.6] transition-colors duration-700 lg:text-right ${
+                  isNight ? "text-[#d5cfc2]/75" : "text-[#525b66]"
                 }`}
               >
                 Photos of the pool, grounds, and guest rooms. Tap any photo to
@@ -201,7 +285,7 @@ export function GalleryPage() {
         </section>
 
         {/* Filter Bar + Clean Photo Mosaic (Zero Text Over Photos) */}
-        <section className="mx-auto max-w-[1280px] px-5 pb-24 pt-9 sm:px-8 sm:pt-11 lg:px-10 lg:pb-28">
+        <section className="mx-auto max-w-[1280px] px-5 pb-24 pt-6 sm:px-8 sm:pt-7 lg:px-10 lg:pb-28">
           {/* Category Filter Pills & Live Count */}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div
@@ -244,14 +328,13 @@ export function GalleryPage() {
           </div>
 
           {/* Editorial Bento Grid — Zero Captions Over Photos */}
-          <div className="mt-8 grid auto-rows-[215px] grid-cols-1 gap-4 sm:auto-rows-[230px] sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-            {visibleSlots.map((slot, idx) => {
-              const isFeatureTile = idx === 0 || idx === 5;
-              const spanClass = isFeatureTile
+          <div className="mt-6 grid auto-flow-dense auto-rows-[210px] grid-cols-1 gap-4 sm:auto-rows-[225px] sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+            {visibleSlots.map((slot) => {
+              const spanClass = slot.featured
                 ? "sm:col-span-2 sm:row-span-2"
                 : "";
 
-              if (!slot.daySrc) {
+              if (!slot.src) {
                 return (
                   <div
                     key={slot.id}
@@ -272,8 +355,6 @@ export function GalleryPage() {
                 );
               }
 
-              const hasNightVariant = Boolean(slot.nightSrc);
-
               return (
                 <button
                   key={slot.id}
@@ -287,35 +368,17 @@ export function GalleryPage() {
                   }`}
                 >
                   <Image
-                    src={slot.daySrc}
+                    src={slot.src}
                     alt={slot.alt}
                     fill
                     sizes={
-                      isFeatureTile
+                      slot.featured
                         ? "(max-width: 1024px) 100vw, 50vw"
                         : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     }
-                    quality={90}
-                    className={`object-cover ${slot.objectPosition ?? "object-center"} transition-all duration-700 ease-out group-hover:scale-[1.035] ${
-                      hasNightVariant && isNight ? "opacity-0" : "opacity-100"
-                    }`}
+                    quality={88}
+                    className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.035]"
                   />
-                  {slot.nightSrc && (
-                    <Image
-                      src={slot.nightSrc}
-                      alt={`${slot.alt} at night`}
-                      fill
-                      sizes={
-                        isFeatureTile
-                          ? "(max-width: 1024px) 100vw, 50vw"
-                          : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                      }
-                      quality={90}
-                      className={`object-cover ${slot.objectPosition ?? "object-center"} transition-all duration-700 ease-out group-hover:scale-[1.035] ${
-                        isNight ? "opacity-100" : "opacity-0"
-                      }`}
-                    />
-                  )}
                   <span
                     className="pointer-events-none absolute right-3.5 top-3.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100"
                     aria-hidden="true"
@@ -332,7 +395,7 @@ export function GalleryPage() {
       <Footer mode={mode} />
 
       {/* Full-Screen Lightbox Viewer */}
-      {activeLightboxSlot && activeLightboxSlot.daySrc && (
+      {activeLightboxSlot && activeLightboxSlot.src && (
         <div
           role="dialog"
           aria-modal="true"
@@ -369,11 +432,7 @@ export function GalleryPage() {
             className="relative aspect-[16/10] w-full max-w-5xl overflow-hidden rounded-[22px] ring-1 ring-white/15 shadow-2xl"
           >
             <Image
-              src={
-                isNight && activeLightboxSlot.nightSrc
-                  ? activeLightboxSlot.nightSrc
-                  : activeLightboxSlot.daySrc
-              }
+              src={activeLightboxSlot.src}
               alt={activeLightboxSlot.alt}
               fill
               sizes="(max-width: 1024px) 95vw, 1024px"

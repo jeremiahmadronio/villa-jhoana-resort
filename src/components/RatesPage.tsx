@@ -278,24 +278,24 @@ export function RatesPage() {
       <Navbar />
 
       <main className="flex-1 pt-[76px]">
-        {/* Page Header */}
+        {/* Compact Page Header */}
         <section
           className={`border-b transition-colors duration-700 ${
             isNight ? "border-white/[0.08]" : "border-[#122030]/[0.08]"
           }`}
         >
-          <div className="mx-auto max-w-[1280px] px-5 pb-10 pt-12 sm:px-8 sm:pb-12 sm:pt-14 lg:px-10">
-            <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-              <div className="max-w-[580px]">
+          <div className="mx-auto max-w-[1280px] px-5 pb-6 pt-7 sm:px-8 sm:pb-7 sm:pt-8 lg:px-10">
+            <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
+              <div>
                 <p
-                  className={`text-[10.5px] font-semibold uppercase tracking-[0.18em] transition-colors duration-700 ${
+                  className={`text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors duration-700 ${
                     isNight ? "text-[#ebd089]" : "text-[#9e1116]"
                   }`}
                 >
                   Rooms &amp; Rates
                 </p>
                 <h1
-                  className={`font-serif mt-3 text-[clamp(2.3rem,4vw,3.45rem)] font-normal leading-[1.06] tracking-[-0.02em] transition-colors duration-700 ${
+                  className={`font-serif mt-1.5 text-[clamp(1.9rem,3vw,2.75rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 ${
                     isNight ? "text-[#faf6ef]" : "text-[#122030]"
                   }`}
                 >
@@ -304,8 +304,8 @@ export function RatesPage() {
               </div>
 
               <p
-                className={`max-w-[360px] text-[14px] leading-[1.68] transition-colors duration-700 lg:text-right ${
-                  isNight ? "text-[#d5cfc2]/78" : "text-[#525b66]"
+                className={`max-w-[340px] text-[13.5px] leading-[1.6] transition-colors duration-700 lg:text-right ${
+                  isNight ? "text-[#d5cfc2]/75" : "text-[#525b66]"
                 }`}
               >
                 Select your dates and add rooms below to build an instant
@@ -316,7 +316,7 @@ export function RatesPage() {
         </section>
 
         {/* Main Estimator Grid */}
-        <section className="mx-auto max-w-[1280px] px-5 pb-24 pt-9 sm:px-8 sm:pt-11 lg:px-10 lg:pb-28">
+        <section className="mx-auto max-w-[1280px] px-5 pb-24 pt-6 sm:px-8 sm:pt-7 lg:px-10 lg:pb-28">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
             {/* Left Column: Date Picker + 7 Room Cards */}
             <div className="flex flex-col gap-6 lg:col-span-8">
