@@ -340,17 +340,40 @@ const FILTER_TABS: { id: GalleryCategory; label: string }[] = [
   { id: "rooms", label: "Rooms" },
 ];
 
+const MOBILE_ITEMS_PER_PAGE = 10;
+
 export function GalleryPage() {
   const { mode } = useTheme();
   const isNight = mode === "night";
 
   const [category, setCategory] = useState<GalleryCategory>("all");
+  const [page, setPage] = useState(1);
   const [lightboxId, setLightboxId] = useState<string | null>(null);
 
   const visibleSlots = useMemo(() => {
     if (category === "all") return GALLERY_SLOTS;
     return GALLERY_SLOTS.filter((slot) => slot.category === category);
   }, [category]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(visibleSlots.length / MOBILE_ITEMS_PER_PAGE)
+  );
+  const safePage = Math.min(page, totalPages);
+  const mobilePaginatedSlots = useMemo(() => {
+    const start = (safePage - 1) * MOBILE_ITEMS_PER_PAGE;
+    return visibleSlots.slice(start, start + MOBILE_ITEMS_PER_PAGE);
+  }, [visibleSlots, safePage]);
+
+  const handleCategoryChange = (nextCategory: GalleryCategory) => {
+    setCategory(nextCategory);
+    setPage(1);
+  };
+
+  const handlePageChange = (nextPage: number) => {
+    setPage(nextPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const realVisibleSlots = useMemo(
     () => visibleSlots.filter((slot) => Boolean(slot.src)),
@@ -364,6 +387,9 @@ export function GalleryPage() {
 
   useEffect(() => {
     if (lightboxIndex < 0) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setLightboxId(null);
       if (e.key === "ArrowRight") {
@@ -378,7 +404,10 @@ export function GalleryPage() {
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [lightboxIndex, realVisibleSlots]);
 
   const activeLightboxSlot =
@@ -410,7 +439,7 @@ export function GalleryPage() {
                   Gallery
                 </p>
                 <h1
-                  className={`font-serif mt-1.5 text-[clamp(1.9rem,3vw,2.75rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 ${
+                  className={`font-serif mt-1 text-[clamp(1.65rem,6vw,2.15rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 sm:mt-1.5 sm:text-[clamp(1.95rem,3vw,2.75rem)] ${
                     isNight ? "text-[#faf6ef]" : "text-[#122030]"
                   }`}
                 >
@@ -438,7 +467,7 @@ export function GalleryPage() {
                     type="button"
                     role="tab"
                     aria-selected={isSelected}
-                    onClick={() => setCategory(tab.id)}
+                    onClick={() => handleCategoryChange(tab.id)}
                     className={`cursor-pointer rounded-full px-4.5 py-2 text-[13px] font-medium transition-all duration-200 ${
                       isSelected
                         ? isNight
@@ -464,8 +493,79 @@ export function GalleryPage() {
             </span>
           </div>
 
-          {/* Editorial Bento Grid — Zero Captions Over Photos */}
-          <div className="mt-6 grid auto-flow-dense auto-rows-[210px] grid-cols-1 gap-4 sm:auto-rows-[225px] sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+          {/* MOBILE ONLY (<640px): Crisp 2-col Paginated Grid (10 photos per page) + Prev/Next */}
+          <div className="mt-5 sm:hidden">
+            <div className="grid grid-cols-2 gap-2.5">
+              {mobilePaginatedSlots.map((slot) => {
+                if (!slot.src) return null;
+                return (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    onClick={() => setLightboxId(slot.id)}
+                    aria-label={`Open full-screen photo: ${slot.alt}`}
+                    className={`relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-[14px] focus:outline-none ${
+                      isNight
+                        ? "ring-1 ring-white/[0.1]"
+                        : "ring-1 ring-[#122030]/[0.07]"
+                    }`}
+                  >
+                    <Image
+                      src={slot.src}
+                      alt={slot.alt}
+                      fill
+                      sizes="50vw"
+                      quality={85}
+                      className="object-cover object-center"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            {totalPages > 1 && (
+              <div className="mt-6 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => handlePageChange(safePage - 1)}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-[13px] font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-35 ${
+                    isNight
+                      ? "border-white/[0.16] bg-white/[0.04] text-[#faf6ef]"
+                      : "border-[#122030]/[0.16] bg-white text-[#122030]"
+                  }`}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  <span>Prev</span>
+                </button>
+
+                <span
+                  className={`text-[13px] font-semibold tabular-nums ${
+                    isNight ? "text-[#d5cfc2]" : "text-[#475363]"
+                  }`}
+                >
+                  Page {safePage} of {totalPages}
+                </span>
+
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => handlePageChange(safePage + 1)}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-[13px] font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-35 ${
+                    isNight
+                      ? "border-white/[0.16] bg-white/[0.04] text-[#faf6ef]"
+                      : "border-[#122030]/[0.16] bg-white text-[#122030]"
+                  }`}
+                >
+                  <span>Next</span>
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* TABLET & DESKTOP (sm+): Full Editorial Bento Grid — Zero Pagination */}
+          <div className="mt-6 hidden auto-flow-dense auto-rows-[225px] grid-cols-2 gap-5 sm:grid lg:grid-cols-4">
             {visibleSlots.map((slot) => {
               const spanClass = slot.featured
                 ? "sm:col-span-2 sm:row-span-2"
@@ -511,7 +611,7 @@ export function GalleryPage() {
                     sizes={
                       slot.featured
                         ? "(max-width: 1024px) 100vw, 50vw"
-                        : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        : "(max-width: 1024px) 50vw, 25vw"
                     }
                     quality={88}
                     className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.035]"
@@ -531,24 +631,31 @@ export function GalleryPage() {
 
       <Footer mode={mode} />
 
-      {/* Full-Screen Lightbox Viewer */}
+      {/* Full-Screen Lightbox Viewer (Mobile-friendly Prev/Next bar + Desktop side arrows) */}
       {activeLightboxSlot && activeLightboxSlot.src && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Gallery full-screen viewer"
           onClick={() => setLightboxId(null)}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#060a12]/92 p-4 backdrop-blur-md sm:p-8"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#060a12]/94 p-4 backdrop-blur-md sm:p-8"
         >
-          <button
-            type="button"
-            onClick={() => setLightboxId(null)}
-            aria-label="Close viewer"
-            className="absolute right-5 top-5 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          {/* Top Bar: Counter + Close */}
+          <div className="absolute inset-x-4 top-4 flex items-center justify-between sm:inset-x-6 sm:top-5">
+            <span className="rounded-full bg-white/10 px-3.5 py-1.5 text-[12.5px] font-semibold tabular-nums text-white backdrop-blur-md">
+              {lightboxIndex + 1} / {realVisibleSlots.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => setLightboxId(null)}
+              aria-label="Close viewer"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
 
+          {/* Desktop Left Arrow */}
           <button
             type="button"
             onClick={(e) => {
@@ -559,14 +666,15 @@ export function GalleryPage() {
               setLightboxId(realVisibleSlots[prev].id);
             }}
             aria-label="Previous photo"
-            className="absolute left-4 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 sm:left-8"
+            className="absolute left-6 hidden h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 sm:flex lg:left-8"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
 
+          {/* Main Photo */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative aspect-[16/10] w-full max-w-5xl overflow-hidden rounded-[22px] ring-1 ring-white/15 shadow-2xl"
+            className="relative aspect-[4/3] w-full max-w-5xl overflow-hidden rounded-[18px] ring-1 ring-white/15 shadow-2xl sm:aspect-[16/10] sm:rounded-[22px]"
           >
             <Image
               src={activeLightboxSlot.src}
@@ -578,6 +686,7 @@ export function GalleryPage() {
             />
           </div>
 
+          {/* Desktop Right Arrow */}
           <button
             type="button"
             onClick={(e) => {
@@ -586,10 +695,41 @@ export function GalleryPage() {
               setLightboxId(realVisibleSlots[next].id);
             }}
             aria-label="Next photo"
-            className="absolute right-4 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 sm:right-8"
+            className="absolute right-6 hidden h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 sm:flex lg:right-8"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
+
+          {/* Mobile Bottom Prev / Next Controls */}
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="mt-5 grid w-full max-w-xs grid-cols-2 gap-3 sm:hidden"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                const prev =
+                  (lightboxIndex - 1 + realVisibleSlots.length) %
+                  realVisibleSlots.length;
+                setLightboxId(realVisibleSlots[prev].id);
+              }}
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors active:bg-white/20"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              <span>Previous</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const next = (lightboxIndex + 1) % realVisibleSlots.length;
+                setLightboxId(realVisibleSlots[next].id);
+              }}
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors active:bg-white/20"
+            >
+              <span>Next</span>
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       )}
     </div>
