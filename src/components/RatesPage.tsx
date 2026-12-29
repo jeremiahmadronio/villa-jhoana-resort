@@ -12,7 +12,6 @@ import {
   Copy,
   Image as ImageIcon,
   Images,
-  Minus,
   Phone,
   Plus,
   X,
@@ -146,17 +145,25 @@ const ROOMS: RoomOffer[] = [
     guests: 4,
     beds: "2 queen beds",
     description:
-      "Spacious two-queen-bed room just a few steps from the pool deck and function hall.",
+      "Two queen beds with warm cream walls, golden drapes, coffered ceiling, mini bar, and coffee-and-tea facilities.",
     fullDetails:
-      "Deluxe A features two queen beds, air conditioning, cable flat-screen TV, private shower bathroom, and free Wi-Fi.",
+      "The Deluxe A room features two queen beds and other room amenities like cable plasma flat screen television, mini refrigerator, towels, toiletries, coffee, bottled water, candies, air conditioning, shower area, hot & cold water, wifi connection. Room is good for four but can accommodate two more persons.",
     amenities: [
       "2 queen beds",
       "Air conditioning",
       "Bathroom with shower",
-      "Cable flat-screen TV",
-      "Free Wi-Fi in room",
+      "Coffee/tea making facilities",
+      "Mini bar",
+      "TV – cable/satellite",
+      "Linen provided",
+      "Non-smoking rooms available",
     ],
-    images: [],
+    images: [
+      "/images/rooms/deluxe-a-gold-1.jpeg",
+      "/images/rooms/deluxe-a-gold-2.jpeg",
+      "/images/rooms/deluxe-a-gold-3.jpeg",
+      "/images/rooms/deluxe-a-gold-4.jpeg",
+    ],
   },
   {
     id: "family-room",
@@ -291,14 +298,13 @@ export function RatesPage() {
     }
   };
 
-  const updateCount = (id: string, delta: number) => {
+  const toggleRoom = (id: string) => {
     setCounts((prev) => {
-      const next = Math.max(0, Math.min(7, (prev[id] ?? 0) + delta));
       const updated = { ...prev };
-      if (next === 0) {
+      if (updated[id]) {
         delete updated[id];
       } else {
-        updated[id] = next;
+        updated[id] = 1;
       }
       return updated;
     });
@@ -608,7 +614,7 @@ export function RatesPage() {
                         ))}
                       </ul>
 
-                      {/* Quantity Stepper + View Room Details Footer */}
+                      {/* 1-Unit Room Selection Toggle + View Room Details Footer */}
                       <div
                         className={`mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-4 transition-colors duration-700 ${
                           isNight
@@ -616,54 +622,32 @@ export function RatesPage() {
                             : "border-[#122030]/[0.08]"
                         }`}
                       >
-                        <div className="flex items-center gap-3">
-                          <span
-                            className={`text-[13px] font-medium ${
-                              isNight ? "text-[#d5cfc2]/75" : "text-[#525b66]"
-                            }`}
-                          >
-                            Rooms
-                          </span>
-
-                          <div
-                            className={`inline-flex items-center gap-2 rounded-full border p-1 transition-colors ${
-                              isNight
-                                ? "border-white/[0.14] bg-[#090e18]"
-                                : "border-[#122030]/[0.12] bg-[#faf8f4]"
-                            }`}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => updateCount(room.id, -1)}
-                              disabled={qty === 0}
-                              aria-label={`Remove one ${room.name}`}
-                              className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
-                                isNight
-                                  ? "text-[#faf6ef] hover:bg-white/10"
-                                  : "text-[#122030] hover:bg-[#122030]/10"
-                              }`}
-                            >
-                              <Minus className="h-3.5 w-3.5" />
-                            </button>
-
-                            <span className="min-w-[20px] text-center text-[13.5px] font-semibold tabular-nums">
-                              {qty}
-                            </span>
-
-                            <button
-                              type="button"
-                              onClick={() => updateCount(room.id, 1)}
-                              aria-label={`Add one ${room.name}`}
-                              className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-colors ${
-                                isNight
-                                  ? "bg-[#ebd089] text-[#0c1626] hover:bg-[#f4dda0]"
-                                  : "bg-[#122030] text-[#faf8f4] hover:bg-[#1c334d]"
-                              }`}
-                            >
-                              <Plus className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => toggleRoom(room.id)}
+                          aria-pressed={qty > 0}
+                          className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-all duration-200 ${
+                            qty > 0
+                              ? isNight
+                                ? "bg-[#ebd089] text-[#0c1626]"
+                                : "bg-[#9e1116] text-white"
+                              : isNight
+                                ? "border border-white/[0.16] bg-[#090e18] text-[#faf6ef] hover:border-[#ebd089] hover:text-[#ebd089]"
+                                : "border border-[#122030]/[0.16] bg-[#faf8f4] text-[#122030] hover:border-[#122030] hover:bg-[#122030] hover:text-[#faf8f4]"
+                          }`}
+                        >
+                          {qty > 0 ? (
+                            <>
+                              <Check className="h-3.5 w-3.5 stroke-[2.25]" />
+                              <span>Added to stay</span>
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="h-3.5 w-3.5 stroke-[2.25]" />
+                              <span>Add room</span>
+                            </>
+                          )}
+                        </button>
 
                         <div className="flex items-center gap-4">
                           {qty > 0 && (
@@ -672,7 +656,7 @@ export function RatesPage() {
                                 isNight ? "text-[#ebd089]" : "text-[#9e1116]"
                               }`}
                             >
-                              {formatPeso(room.price * qty * nights)}
+                              {formatPeso(room.price * nights)}
                             </span>
                           )}
 

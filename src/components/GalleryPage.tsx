@@ -215,14 +215,38 @@ const GALLERY_SLOTS: GallerySlot[] = [
   {
     id: "room-10",
     category: "rooms",
-    src: "/images/rooms/deluxe-a-1.jpeg",
-    alt: "Deluxe A two-queen-bed room with warm berry walls",
+    src: "/images/rooms/deluxe-a-gold-1.jpeg",
+    alt: "Deluxe A two-queen-bed room with golden drapes and coffered ceiling",
+  },
+  {
+    id: "room-10b",
+    category: "rooms",
+    src: "/images/rooms/deluxe-a-gold-2.jpeg",
+    alt: "Deluxe A room interior angle with warm cream walls",
+  },
+  {
+    id: "room-10c",
+    category: "rooms",
+    src: "/images/rooms/deluxe-a-gold-3.jpeg",
+    alt: "Deluxe A queen beds and golden window curtains",
+  },
+  {
+    id: "room-10d",
+    category: "rooms",
+    src: "/images/rooms/deluxe-a-gold-4.jpeg",
+    alt: "Deluxe A wide view of both queen beds and vanity",
   },
   {
     id: "room-11",
     category: "rooms",
+    src: "/images/rooms/deluxe-a-1.jpeg",
+    alt: "Honeymoon Suite A two-queen-bed room with warm berry walls",
+  },
+  {
+    id: "room-11b",
+    category: "rooms",
     src: "/images/rooms/deluxe-a-2.jpeg",
-    alt: "Deluxe A room angle with built-in wardrobe and orchid painting",
+    alt: "Honeymoon Suite A room angle with built-in wardrobe and orchid painting",
   },
   {
     id: "room-12",
