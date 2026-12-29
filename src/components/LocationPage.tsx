@@ -26,7 +26,7 @@ const ARRIVAL_STEPS = [
   {
     number: "03",
     title: "When to arrive",
-    body: "The front desk is open 24 hours, every day. Check-in is from 2:00 PM and check-out is until 12:00 NN. Come early for a day tour and stay for dinner.",
+    body: "The front desk is open 24 hours, every day. Check-in is from 2:00 PM and check-out is until 12:00 NN. Day swim starts at 8:30 AM, and overnight swimming runs until 3:00 AM.",
   },
 ];
 
@@ -50,32 +50,21 @@ export function LocationPage() {
           }`}
         >
           <div className="mx-auto max-w-[1280px] px-5 pb-6 pt-7 sm:px-8 sm:pb-7 sm:pt-8 lg:px-10">
-            <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
-              <div>
-                <p
-                  className={`text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors duration-700 ${
-                    isNight ? "text-[#ebd089]" : "text-[#9e1116]"
-                  }`}
-                >
-                  Location
-                </p>
-                <h1
-                  className={`font-serif mt-1.5 text-[clamp(1.9rem,3vw,2.75rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 ${
-                    isNight ? "text-[#faf6ef]" : "text-[#122030]"
-                  }`}
-                >
-                  Angono, Rizal, an hour from the city.
-                </h1>
-              </div>
-
+            <div>
               <p
-                className={`max-w-[340px] text-[13.5px] leading-[1.6] transition-colors duration-700 lg:text-right ${
-                  isNight ? "text-[#d5cfc2]/75" : "text-[#525b66]"
+                className={`text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors duration-700 ${
+                  isNight ? "text-[#ebd089]" : "text-[#9e1116]"
                 }`}
               >
-                1070 Ibanez St. inside Carebi Subdivision, Brgy. San Isidro.
-                Free on-site parking for guests and day visitors.
+                Location
               </p>
+              <h1
+                className={`font-serif mt-1.5 text-[clamp(1.9rem,3vw,2.75rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 ${
+                  isNight ? "text-[#faf6ef]" : "text-[#122030]"
+                }`}
+              >
+                Angono, Rizal, an hour from the city.
+              </h1>
             </div>
           </div>
         </section>
@@ -163,43 +152,6 @@ export function LocationPage() {
                     }`}
                   >
                     +63 917 453 5311
-                  </a>
-                </div>
-
-                <div className="flex flex-wrap items-baseline justify-between gap-2 py-3.5 text-[14px]">
-                  <span
-                    className={
-                      isNight ? "text-[#d5cfc2]/68" : "text-[#64707d]"
-                    }
-                  >
-                    Landlines
-                  </span>
-                  <span
-                    className={`font-medium tabular-nums ${
-                      isNight ? "text-[#faf6ef]" : "text-[#122030]"
-                    }`}
-                  >
-                    (02) 451-0325 · 542-8975 · 703-5459
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-baseline justify-between gap-2 py-3.5 text-[14px]">
-                  <span
-                    className={
-                      isNight ? "text-[#d5cfc2]/68" : "text-[#64707d]"
-                    }
-                  >
-                    Email
-                  </span>
-                  <a
-                    href="mailto:villajhoanaresort@yahoo.com"
-                    className={`font-medium transition-colors duration-200 ${
-                      isNight
-                        ? "text-[#faf6ef] hover:text-[#ebd089]"
-                        : "text-[#122030] hover:text-[#9e1116]"
-                    }`}
-                  >
-                    villajhoanaresort@yahoo.com
                   </a>
                 </div>
 

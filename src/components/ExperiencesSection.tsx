@@ -21,7 +21,7 @@ const EXPERIENCES = [
       { label: "Group perks", value: "Free cottage (15) · tent (25)" },
     ],
     cta: "Pool & swimming rates",
-    href: "#contact",
+    href: "/packages#swimming-rates",
   },
   {
     number: "02",
@@ -35,7 +35,7 @@ const EXPERIENCES = [
       { label: "Inclusions", value: "Lights, sound, karaoke & free swim" },
     ],
     cta: "Venue rates & inquiries",
-    href: "#contact",
+    href: "/packages#venue-rates",
   },
 ];
 

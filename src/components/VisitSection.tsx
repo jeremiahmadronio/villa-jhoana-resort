@@ -88,7 +88,7 @@ export function VisitSection({ mode }: VisitSectionProps) {
             </div>
 
             <Link
-              href="/rates"
+              href="/rooms"
               className={`group mt-6 inline-flex items-center gap-2 text-[13.5px] font-medium transition-colors duration-200 ${
                 isNight
                   ? "text-[#d5cfc2]/85 hover:text-[#f2d282]"

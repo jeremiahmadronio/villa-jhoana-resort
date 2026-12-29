@@ -84,7 +84,8 @@ const ROOMS: RoomOffer[] = [
       "/images/rooms/presidential-bath-4.jpeg",
       "/images/rooms/presidential-bath-5.jpeg",
     ],
-    promoNote: "Rainy Days Promo · ₱4,399 (with breakfast for 4)",
+    promoNote:
+      "Rainy Days Promo · ₱4,399 (4 pax w/ free breakfast) · ₱4,899 (8 pax w/ 1 free mattress)",
   },
   {
     id: "deluxe-a",
@@ -113,6 +114,8 @@ const ROOMS: RoomOffer[] = [
       "/images/rooms/deluxe-a-gold-2.jpeg",
       "/images/rooms/deluxe-a-gold-3.jpeg",
     ],
+    promoNote:
+      "Rainy Days Promo · ₱3,599 (4 pax w/ free breakfast) · ₱4,099 (8 pax w/ free mattress)",
   },
   {
     id: "family-room",
@@ -146,7 +149,8 @@ const ROOMS: RoomOffer[] = [
       "/images/rooms/family-6.jpeg",
       "/images/rooms/family-7.jpeg",
     ],
-    promoNote: "Rainy Days Promo · ₱4,399 (with breakfast for 6)",
+    promoNote:
+      "Rainy Days Promo · ₱4,399 (6 pax w/ free breakfast) · ₱4,899 (10 pax w/ 1 free mattress)",
   },
   {
     id: "honeymoon-a",
@@ -205,6 +209,8 @@ const ROOMS: RoomOffer[] = [
       "/images/rooms/deluxe-b-4.jpeg",
       "/images/rooms/deluxe-b-5.jpeg",
     ],
+    promoNote:
+      "Rainy Days Promo · ₱2,799 (4 pax w/ free breakfast) · ₱3,299 (8 pax w/ 1 free mattress)",
   },
   {
     id: "honeymoon-b",
@@ -233,7 +239,8 @@ const ROOMS: RoomOffer[] = [
       "/images/rooms/honeymoon-b-4.jpeg",
       "/images/rooms/honeymoon-b-5.jpeg",
     ],
-    promoNote: "Rainy Days Promo · ₱2,199",
+    promoNote:
+      "Rainy Days Promo · ₱2,199 (2 pax w/ free breakfast) · ₱2,699 (6 pax w/ 1 free mattress)",
   },
   {
     id: "deluxe-c",
@@ -263,7 +270,8 @@ const ROOMS: RoomOffer[] = [
       "/images/rooms/deluxe-c-6.jpeg",
       "/images/rooms/deluxe-c-7.jpeg",
     ],
-    promoNote: "Rainy Days Promo · ₱1,199",
+    promoNote:
+      "Rainy Days Promo · ₱1,199 (2 pax w/ free breakfast) · ₱1,699 (6 pax w/ 1 free mattress)",
   },
 ];
 
@@ -329,7 +337,11 @@ function formatCurrency(phpAmount: number, currency: CurrencyCode) {
   return `${cfg.symbol}${formatted}`;
 }
 
-export function RatesPage() {
+interface RatesPageProps {
+  initialRoomId?: string;
+}
+
+export function RatesPage({ initialRoomId }: RatesPageProps = {}) {
   const { mode } = useTheme();
   const isNight = mode === "night";
 
@@ -357,8 +369,11 @@ export function RatesPage() {
     setAppliedPromo(cleaned);
   };
 
-  // Room Details Modal state
-  const [detailRoom, setDetailRoom] = useState<RoomOffer | null>(null);
+  // Room Details Modal state (auto-opens when navigated via /rooms?room=<id>)
+  const [detailRoom, setDetailRoom] = useState<RoomOffer | null>(() => {
+    if (!initialRoomId) return null;
+    return ROOMS.find((r) => r.id === initialRoomId) ?? null;
+  });
   const [detailPhotoIndex, setDetailPhotoIndex] = useState(0);
 
   useEffect(() => {
@@ -530,7 +545,7 @@ export function RatesPage() {
             isNight ? "border-white/[0.08]" : "border-[#122030]/[0.08]"
           }`}
         >
-          <div className="mx-auto max-w-[1140px] px-5 pb-6 pt-7 sm:px-8 sm:pb-7 sm:pt-8 lg:px-10">
+          <div className="mx-auto max-w-[1280px] px-5 pb-6 pt-7 sm:px-8 sm:pb-7 sm:pt-8 lg:px-10">
             <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
               <div>
                 <p
@@ -538,7 +553,7 @@ export function RatesPage() {
                     isNight ? "text-[#ebd089]" : "text-[#9e1116]"
                   }`}
                 >
-                  Rooms &amp; Rates
+                  Rooms &amp; Overnight Stays
                 </p>
                 <h1
                   className={`font-serif mt-1.5 text-[clamp(1.9rem,3vw,2.75rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 ${
@@ -564,7 +579,7 @@ export function RatesPage() {
 
         {/* Main Full-Width Content (Smooth natural scroll — no sticky sidebar) */}
         <section
-          className={`mx-auto max-w-[1140px] px-5 pt-6 sm:px-8 sm:pt-7 lg:px-10 ${
+          className={`mx-auto max-w-[1280px] px-5 pt-6 sm:px-8 sm:pt-7 lg:px-10 ${
             selectedRooms.length > 0 ? "pb-32" : "pb-24"
           }`}
         >

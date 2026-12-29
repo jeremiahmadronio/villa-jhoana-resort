@@ -12,19 +12,18 @@ interface FooterProps {
 
 const EXPLORE_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Rates", href: "/rates" },
+  { label: "Rooms", href: "/rooms" },
   { label: "Gallery", href: "/gallery" },
-  { label: "Packages", href: "/#packages" },
+  { label: "Packages", href: "/packages" },
   { label: "Location", href: "/location" },
   { label: "Feedback", href: "/feedback" },
   { label: "Contact", href: "/#contact" },
 ];
 
 const PACKAGE_LINKS = [
-  { label: "Rainy Days Promo", href: "/#packages" },
-  { label: "Venue Rates", href: "/#packages" },
-  { label: "Regular Pool Entrance", href: "/#packages" },
-  { label: "Swimming Rates", href: "/#packages" },
+  { label: "Swimming Rates", href: "/packages#swimming-rates" },
+  { label: "Rainy Days Promo", href: "/packages#rainy-days-promo" },
+  { label: "Venue Rates", href: "/packages#venue-rates" },
 ];
 
 const MAPS_URL =

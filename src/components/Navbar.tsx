@@ -13,9 +13,9 @@ interface NavbarProps {
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Rates", href: "/rates" },
+  { label: "Rooms", href: "/rooms" },
   { label: "Gallery", href: "/gallery" },
-  { label: "Packages", href: "/#packages" },
+  { label: "Packages", href: "/packages" },
   { label: "Location", href: "/location" },
   { label: "Feedback", href: "/feedback" },
   { label: "Contact", href: "/#contact" },
