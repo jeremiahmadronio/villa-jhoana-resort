@@ -1,16 +1,21 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import {
   ArrowRight,
+  BedDouble,
   Calendar,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Image as ImageIcon,
+  Images,
   Minus,
   Phone,
   Plus,
+  X,
 } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { Navbar } from "./Navbar";
@@ -23,8 +28,9 @@ interface RoomOffer {
   guests: number;
   beds: string;
   description: string;
+  fullDetails: string;
   amenities: string[];
-  image?: string;
+  images: string[];
   promoNote?: string;
 }
 
@@ -36,13 +42,25 @@ const ROOMS: RoomOffer[] = [
     guests: 2,
     beds: "1 queen bed",
     description:
-      "A bright, comfortable room for two with a queen bed and a cable flat-screen TV for slow mornings.",
+      "A bright, comfortable room for two with a queen bed, lounge sofa, mini refrigerator, and cable flat-screen TV.",
+    fullDetails:
+      "The Deluxe C room features a queen bed, leather lounge sofa, cable flat-screen television, mini refrigerator, coffee-and-tea kettle, bottled water, towels, toiletries, air conditioning, private shower bathroom with hot & cold water, and free Wi-Fi.",
     amenities: [
       "1 queen bed",
       "Air conditioning",
       "Bathroom with shower",
       "Cable flat-screen TV",
+      "Mini refrigerator",
       "Free Wi-Fi in room",
+    ],
+    images: [
+      "/images/rooms/deluxe-c-1.jpeg",
+      "/images/rooms/deluxe-c-2.jpeg",
+      "/images/rooms/deluxe-c-3.jpeg",
+      "/images/rooms/deluxe-c-4.jpeg",
+      "/images/rooms/deluxe-c-5.jpeg",
+      "/images/rooms/deluxe-c-6.jpeg",
+      "/images/rooms/deluxe-c-7.jpeg",
     ],
     promoNote: "Rainy Days Promo · ₱1,199",
   },
@@ -54,6 +72,8 @@ const ROOMS: RoomOffer[] = [
     beds: "1 queen bed",
     description:
       "A warm, intimate suite for couples with a queen bed, soft lighting, and coffee-and-tea facilities.",
+    fullDetails:
+      "Designed for couples, Honeymoon Suite B includes a queen bed, warm bedside lighting, air conditioning, private bathroom with shower, coffee-and-tea facilities, and complimentary Wi-Fi.",
     amenities: [
       "1 queen bed",
       "Air conditioning",
@@ -61,6 +81,7 @@ const ROOMS: RoomOffer[] = [
       "Coffee & tea facilities",
       "Free Wi-Fi in room",
     ],
+    images: [],
   },
   {
     id: "deluxe-b",
@@ -69,15 +90,25 @@ const ROOMS: RoomOffer[] = [
     guests: 4,
     beds: "2 queen beds",
     description:
-      "Two queen beds and room for four — ideal for families and barkadas, with a vanity mirror, flat-screen TV, and seating corner.",
+      "Two queen beds with purple accent walls, cable plasma flat-screen TV, mini refrigerator, and room for up to six guests.",
+    fullDetails:
+      "The Deluxe B room features two queen beds and other room amenities like cable plasma flat screen television, mini refrigerator, towels, toiletries, coffee, bottled water, candies, air conditioning, shower area, hot & cold water, and Wi-Fi connection. Room is good for four but can accommodate two more persons.",
     amenities: [
       "2 queen beds",
       "Air conditioning",
       "Bathroom with shower",
       "Cable flat-screen TV",
+      "Mini refrigerator",
+      "Linen & toiletries provided",
       "Free Wi-Fi in room",
     ],
-    image: "/images/room-deluxe-b.jpeg",
+    images: [
+      "/images/rooms/deluxe-b-1.jpeg",
+      "/images/rooms/deluxe-b-2.jpeg",
+      "/images/rooms/deluxe-b-3.jpeg",
+      "/images/rooms/deluxe-b-4.jpeg",
+      "/images/rooms/deluxe-b-5.jpeg",
+    ],
   },
   {
     id: "honeymoon-a",
@@ -86,13 +117,26 @@ const ROOMS: RoomOffer[] = [
     guests: 4,
     beds: "2 queen beds",
     description:
-      "A step up for couples or small families: two queen beds, soft drapes, a sitting nook, and coffee-and-tea facilities.",
+      "Two queen beds with warm rose-berry walls, cable plasma flat-screen TV, mini refrigerator, and a private bathtub.",
+    fullDetails:
+      "The Honeymoon Suite A features two queen beds, cable plasma flat screen television, mini refrigerator, air conditioning, bathtub, hot & cold water and wifi connection. The rate is good for four persons but the room can accommodate two additional persons.",
     amenities: [
       "2 queen beds",
       "Air conditioning",
-      "Bathroom with shower",
-      "Coffee & tea facilities",
+      "Bathroom with bathtub & shower",
+      "TV – cable/satellite",
+      "Mini refrigerator",
+      "Linen provided",
+      "Non-smoking rooms available",
       "Free Wi-Fi in room",
+    ],
+    images: [
+      "/images/rooms/deluxe-a-1.jpeg",
+      "/images/rooms/deluxe-a-2.jpeg",
+      "/images/rooms/deluxe-a-4.jpeg",
+      "/images/rooms/deluxe-a-3.jpeg",
+      "/images/rooms/presidential-5.jpeg",
+      "/images/rooms/presidential-6.jpeg",
     ],
   },
   {
@@ -103,6 +147,8 @@ const ROOMS: RoomOffer[] = [
     beds: "2 queen beds",
     description:
       "Spacious two-queen-bed room just a few steps from the pool deck and function hall.",
+    fullDetails:
+      "Deluxe A features two queen beds, air conditioning, cable flat-screen TV, private shower bathroom, and free Wi-Fi.",
     amenities: [
       "2 queen beds",
       "Air conditioning",
@@ -110,6 +156,7 @@ const ROOMS: RoomOffer[] = [
       "Cable flat-screen TV",
       "Free Wi-Fi in room",
     ],
+    images: [],
   },
   {
     id: "family-room",
@@ -119,6 +166,8 @@ const ROOMS: RoomOffer[] = [
     beds: "3 queen beds",
     description:
       "Spacious comfort built for groups of six, with generous floor space, warm arches, and a private lounge nook.",
+    fullDetails:
+      "Built for families and barkadas, the Family Room offers generous floor space, arched seating alcove, air conditioning, private shower bathroom, coffee-and-tea facilities, and complimentary Wi-Fi.",
     amenities: [
       "3 queen beds",
       "Air conditioning",
@@ -126,7 +175,7 @@ const ROOMS: RoomOffer[] = [
       "Coffee & tea facilities",
       "Free Wi-Fi in room",
     ],
-    image: "/images/room-family.jpeg",
+    images: ["/images/room-family.jpeg"],
     promoNote: "Rainy Days Promo rate · with breakfast for 6",
   },
   {
@@ -136,16 +185,23 @@ const ROOMS: RoomOffer[] = [
     guests: 4,
     beds: "2 queen beds",
     description:
-      "The finest suite in the villa: signature royal gold-carved bed, sitting area, coffee-and-tea station, and hair dryer.",
+      "The finest suite in the villa: signature royal gold-carved bed, sitting area, coffee-and-tea station, and bathtub.",
+    fullDetails:
+      "The finest suite in Villa Jhoana Resort featuring our signature ornate gold-carved royal bed, second queen bed, gold vanity console, woven lounge chair, coffee-and-tea station, mini refrigerator, cable flat-screen TV, private bathtub & shower, hair dryer, and free Wi-Fi.",
     amenities: [
       "2 queen beds",
       "Air conditioning",
-      "Bathroom with shower",
+      "Private bathtub & shower",
       "Hair dryer",
       "Coffee & tea facilities",
       "Free Wi-Fi in room",
     ],
-    image: "/images/room-presidential.jpeg",
+    images: [
+      "/images/room-presidential.jpeg",
+      "/images/rooms/presidential-2.jpeg",
+      "/images/rooms/presidential-3.jpeg",
+      "/images/rooms/presidential-4.jpeg",
+    ],
   },
 ];
 
@@ -186,6 +242,33 @@ export function RatesPage() {
   const [checkOut, setCheckOut] = useState(defaultCheckOut);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [copied, setCopied] = useState(false);
+
+  // Room Details Modal state
+  const [detailRoom, setDetailRoom] = useState<RoomOffer | null>(null);
+  const [detailPhotoIndex, setDetailPhotoIndex] = useState(0);
+
+  useEffect(() => {
+    if (!detailRoom) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDetailRoom(null);
+      if (e.key === "ArrowRight" && detailRoom.images.length > 1) {
+        setDetailPhotoIndex((prev) => (prev + 1) % detailRoom.images.length);
+      }
+      if (e.key === "ArrowLeft" && detailRoom.images.length > 1) {
+        setDetailPhotoIndex(
+          (prev) =>
+            (prev - 1 + detailRoom.images.length) % detailRoom.images.length
+        );
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [detailRoom]);
+
+  const openRoomDetails = (room: RoomOffer) => {
+    setDetailRoom(room);
+    setDetailPhotoIndex(0);
+  };
 
   const nights = useMemo(() => {
     const [y1, m1, d1] = checkIn.split("-").map(Number);
@@ -402,43 +485,53 @@ export function RatesPage() {
               {/* 7 Room Cards */}
               {ROOMS.map((room) => {
                 const qty = counts[room.id] ?? 0;
+                const coverImage = room.images[0];
                 return (
                   <article
                     key={room.id}
                     className={`grid grid-cols-1 overflow-hidden rounded-[24px] border transition-all duration-500 md:grid-cols-[260px_1fr] lg:grid-cols-[275px_1fr] ${cardSurface}`}
                   >
-                    {/* Room Photo or Clean Placeholder */}
-                    <div
-                      className={`relative min-h-[220px] w-full overflow-hidden md:min-h-full ${
-                        !room.image
-                          ? isNight
-                            ? "flex items-center justify-center bg-[#121c30]"
-                            : "flex items-center justify-center bg-[#f1ece3]"
-                          : ""
-                      }`}
-                    >
-                      {room.image ? (
+                    {/* Room Photo (Clickable for Multi-Photo Room Details Modal) */}
+                    {coverImage ? (
+                      <button
+                        type="button"
+                        onClick={() => openRoomDetails(room)}
+                        aria-label={`View photos and details for ${room.name}`}
+                        className="group relative min-h-[220px] w-full cursor-pointer overflow-hidden text-left focus:outline-none md:min-h-full"
+                      >
                         <Image
-                          src={room.image}
+                          src={coverImage}
                           alt={`${room.name} at Villa Jhoana Resort`}
                           fill
                           sizes="(max-width: 768px) 100vw, 275px"
                           quality={90}
-                          className="object-cover object-center"
+                          className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                         />
-                      ) : (
+                        {room.images.length > 1 && (
+                          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white backdrop-blur-md">
+                            <Images className="h-3 w-3" />
+                            <span>{room.images.length}</span>
+                          </span>
+                        )}
+                      </button>
+                    ) : (
+                      <div
+                        className={`relative flex min-h-[220px] w-full items-center justify-center overflow-hidden md:min-h-full ${
+                          isNight ? "bg-[#121c30]" : "bg-[#f1ece3]"
+                        }`}
+                      >
                         <ImageIcon
                           className={`h-7 w-7 stroke-[1.35] ${
                             isNight ? "text-white/20" : "text-[#122030]/20"
                           }`}
                           aria-hidden="true"
                         />
-                      )}
-                    </div>
+                      </div>
+                    )}
 
                     {/* Room Details */}
                     <div className="flex flex-col p-6 sm:p-7">
-                      {/* Title & Rate Header (Cleanly Aligned) */}
+                      {/* Title & Rate Header */}
                       <div className="flex items-start justify-between gap-4">
                         <div>
                           <h2
@@ -497,7 +590,7 @@ export function RatesPage() {
 
                       {/* 2-Column Amenities List */}
                       <ul className="mt-4 grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-2">
-                        {room.amenities.map((amenity) => (
+                        {room.amenities.slice(0, 6).map((amenity) => (
                           <li
                             key={amenity}
                             className={`flex items-center gap-2 text-[13px] transition-colors duration-700 ${
@@ -515,9 +608,9 @@ export function RatesPage() {
                         ))}
                       </ul>
 
-                      {/* Quantity Stepper Footer */}
+                      {/* Quantity Stepper + View Room Details Footer */}
                       <div
-                        className={`mt-6 flex items-center justify-between border-t pt-4 transition-colors duration-700 ${
+                        className={`mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-4 transition-colors duration-700 ${
                           isNight
                             ? "border-white/[0.08]"
                             : "border-[#122030]/[0.08]"
@@ -572,15 +665,29 @@ export function RatesPage() {
                           </div>
                         </div>
 
-                        {qty > 0 && (
-                          <span
-                            className={`text-[13.5px] font-semibold tabular-nums ${
-                              isNight ? "text-[#ebd089]" : "text-[#9e1116]"
+                        <div className="flex items-center gap-4">
+                          {qty > 0 && (
+                            <span
+                              className={`text-[13.5px] font-semibold tabular-nums ${
+                                isNight ? "text-[#ebd089]" : "text-[#9e1116]"
+                              }`}
+                            >
+                              {formatPeso(room.price * qty * nights)}
+                            </span>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => openRoomDetails(room)}
+                            className={`cursor-pointer text-[13px] font-semibold transition-colors duration-200 ${
+                              isNight
+                                ? "text-[#ebd089]/90 hover:text-[#fae6b1]"
+                                : "text-[#122030] hover:text-[#9e1116]"
                             }`}
                           >
-                            {formatPeso(room.price * qty * nights)}
-                          </span>
-                        )}
+                            Room details
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </article>
@@ -805,6 +912,236 @@ export function RatesPage() {
       </main>
 
       <Footer mode={mode} />
+
+      {/* Room Details Modal with Multi-Photo Carousel */}
+      {detailRoom && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${detailRoom.name} details`}
+          onClick={() => setDetailRoom(null)}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#060a12]/80 p-4 backdrop-blur-md sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[24px] border p-6 shadow-2xl transition-colors duration-300 sm:p-8 ${
+              isNight
+                ? "border-white/[0.12] bg-[#0e1627] text-[#f8f4ec]"
+                : "border-[#122030]/[0.1] bg-white text-[#122030]"
+            }`}
+          >
+            {/* Modal Header */}
+            <div
+              className={`flex items-center justify-between border-b pb-4 ${
+                isNight ? "border-white/[0.08]" : "border-[#122030]/[0.08]"
+              }`}
+            >
+              <span
+                className={`text-[11px] font-semibold uppercase tracking-[0.18em] ${
+                  isNight ? "text-[#ebd089]" : "text-[#9e1116]"
+                }`}
+              >
+                Room Details
+              </span>
+              <button
+                type="button"
+                onClick={() => setDetailRoom(null)}
+                aria-label="Close room details"
+                className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-colors ${
+                  isNight
+                    ? "text-[#e9e4d8] hover:bg-white/10"
+                    : "text-[#122030] hover:bg-[#122030]/[0.06]"
+                }`}
+              >
+                <X className="h-4.5 w-4.5" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="mt-6 grid grid-cols-1 gap-7 lg:grid-cols-12">
+              {/* Left: Photo Carousel + Thumbnails */}
+              <div className="lg:col-span-7">
+                {detailRoom.images.length > 0 ? (
+                  <>
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[18px]">
+                      <Image
+                        src={detailRoom.images[detailPhotoIndex]}
+                        alt={`${detailRoom.name} photo ${detailPhotoIndex + 1}`}
+                        fill
+                        sizes="(max-width: 1024px) 92vw, 520px"
+                        quality={92}
+                        className="object-cover"
+                      />
+
+                      {detailRoom.images.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDetailPhotoIndex(
+                                (detailPhotoIndex -
+                                  1 +
+                                  detailRoom.images.length) %
+                                  detailRoom.images.length
+                              )
+                            }
+                            aria-label="Previous room photo"
+                            className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65"
+                          >
+                            <ChevronLeft className="h-4.5 w-4.5" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDetailPhotoIndex(
+                                (detailPhotoIndex + 1) %
+                                  detailRoom.images.length
+                              )
+                            }
+                            aria-label="Next room photo"
+                            className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65"
+                          >
+                            <ChevronRight className="h-4.5 w-4.5" />
+                          </button>
+
+                          <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-[11.5px] font-medium tabular-nums text-white backdrop-blur-md">
+                            {detailPhotoIndex + 1} / {detailRoom.images.length}
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    {detailRoom.images.length > 1 && (
+                      <div className="mt-3 grid grid-cols-5 gap-2 sm:grid-cols-6">
+                        {detailRoom.images.map((src, idx) => (
+                          <button
+                            key={src}
+                            type="button"
+                            onClick={() => setDetailPhotoIndex(idx)}
+                            aria-label={`Show photo ${idx + 1}`}
+                            className={`relative aspect-[4/3] cursor-pointer overflow-hidden rounded-[10px] transition-all ${
+                              idx === detailPhotoIndex
+                                ? isNight
+                                  ? "ring-2 ring-[#ebd089]"
+                                  : "ring-2 ring-[#122030]"
+                                : "opacity-60 hover:opacity-100"
+                            }`}
+                          >
+                            <Image
+                              src={src}
+                              alt=""
+                              fill
+                              sizes="90px"
+                              quality={75}
+                              className="object-cover"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div
+                    className={`flex aspect-[4/3] w-full items-center justify-center rounded-[18px] ${
+                      isNight ? "bg-[#121c30]" : "bg-[#f1ece3]"
+                    }`}
+                  >
+                    <ImageIcon
+                      className={`h-8 w-8 stroke-[1.35] ${
+                        isNight ? "text-white/20" : "text-[#122030]/20"
+                      }`}
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Right: Full Room Description & Amenities */}
+              <div className="flex flex-col lg:col-span-5">
+                <h3
+                  className={`font-serif text-[28px] font-normal leading-tight ${
+                    isNight ? "text-[#faf6ef]" : "text-[#122030]"
+                  }`}
+                >
+                  {detailRoom.name}
+                </h3>
+
+                <div
+                  className={`mt-2 flex items-center gap-2 text-[13.5px] font-medium ${
+                    isNight ? "text-[#d5cfc2]/75" : "text-[#525b66]"
+                  }`}
+                >
+                  <BedDouble className="h-4 w-4 opacity-75" />
+                  <span>
+                    {detailRoom.beds} &nbsp;·&nbsp; Up to {detailRoom.guests}{" "}
+                    guests
+                  </span>
+                </div>
+
+                <p
+                  className={`mt-4 text-[14px] leading-[1.7] ${
+                    isNight ? "text-[#d5cfc2]/85" : "text-[#4e5866]"
+                  }`}
+                >
+                  {detailRoom.fullDetails}
+                </p>
+
+                <div
+                  className={`mt-6 border-t pt-5 ${
+                    isNight ? "border-white/[0.08]" : "border-[#122030]/[0.08]"
+                  }`}
+                >
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] opacity-70">
+                    Amenities
+                  </p>
+                  <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+                    {detailRoom.amenities.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-center gap-2 text-[13.5px]"
+                      >
+                        <Check
+                          className={`h-3.5 w-3.5 shrink-0 stroke-[2] ${
+                            isNight ? "text-[#ebd089]" : "text-[#9e1116]"
+                          }`}
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-auto flex items-center justify-between gap-4 pt-6">
+                  <div>
+                    <span
+                      className={`block text-[22px] font-semibold leading-none tabular-nums ${
+                        isNight ? "text-[#ebd089]" : "text-[#122030]"
+                      }`}
+                    >
+                      {formatPeso(detailRoom.price)}
+                    </span>
+                    <span className="mt-1 block text-[11.5px] opacity-65">
+                      per night · includes taxes &amp; fees
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setDetailRoom(null)}
+                    className={`cursor-pointer rounded-full px-5 py-2.5 text-[13px] font-semibold transition-colors ${
+                      isNight
+                        ? "bg-[#ebd089] text-[#0c1626] hover:bg-[#f4dda0]"
+                        : "bg-[#122030] text-[#faf8f4] hover:bg-[#1c334d]"
+                    }`}
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -156,7 +156,7 @@ const GALLERY_SLOTS: GallerySlot[] = [
     alt: "Poolside shower and changing rooms beneath the water slides",
   },
 
-  // ── ROOMS (3 Real Photos + 2 Clean Placeholders) ──────────────────────────
+  // ── ROOMS: Grouped by Room Style (Royal Suite → Purple Deluxe B → Berry Deluxe A → Teal Deluxe C) ──
   {
     id: "room-01",
     category: "rooms",
@@ -168,23 +168,97 @@ const GALLERY_SLOTS: GallerySlot[] = [
     id: "room-02",
     category: "rooms",
     src: "/images/room-presidential.jpeg",
-    alt: "Suite featuring royal gold-carved bed, coffee-and-tea station, and woven armchair",
+    alt: "Presidential Suite with royal gold-carved bed and woven lounge chair",
   },
   {
     id: "room-03",
     category: "rooms",
-    src: "/images/room-deluxe-b.jpeg",
-    alt: "Guest room with two queen beds, vanity mirror, and flat-screen TV",
+    src: "/images/rooms/presidential-2.jpeg",
+    alt: "Royal suite second angle showing two beds and coffee station",
   },
   {
     id: "room-04",
     category: "rooms",
-    alt: "Guest room photo placeholder",
+    src: "/images/rooms/presidential-4.jpeg",
+    alt: "Guest suite with gold vanity console, mirror, and flat-screen TV",
   },
   {
     id: "room-05",
     category: "rooms",
-    alt: "Guest room photo placeholder",
+    src: "/images/rooms/presidential-5.jpeg",
+    alt: "Suite bathroom with built-in bathtub and shower",
+  },
+  {
+    id: "room-06",
+    category: "rooms",
+    src: "/images/rooms/deluxe-b-1.jpeg",
+    alt: "Deluxe B room with two queen beds and lavender walls",
+  },
+  {
+    id: "room-07",
+    category: "rooms",
+    src: "/images/rooms/deluxe-b-2.jpeg",
+    alt: "Deluxe B twin queen beds with warm bedside lamp",
+  },
+  {
+    id: "room-08",
+    category: "rooms",
+    src: "/images/rooms/deluxe-b-3.jpeg",
+    alt: "Embroidered Villa Jhoana Resort towels in Deluxe B",
+  },
+  {
+    id: "room-09",
+    category: "rooms",
+    src: "/images/rooms/deluxe-b-4.jpeg",
+    alt: "Deluxe B corner view with circular ceiling light",
+  },
+  {
+    id: "room-10",
+    category: "rooms",
+    src: "/images/rooms/deluxe-a-1.jpeg",
+    alt: "Deluxe A two-queen-bed room with warm berry walls",
+  },
+  {
+    id: "room-11",
+    category: "rooms",
+    src: "/images/rooms/deluxe-a-2.jpeg",
+    alt: "Deluxe A room angle with built-in wardrobe and orchid painting",
+  },
+  {
+    id: "room-12",
+    category: "rooms",
+    src: "/images/rooms/deluxe-a-3.jpeg",
+    alt: "Private bathtub and shower bathroom",
+  },
+  {
+    id: "room-13",
+    category: "rooms",
+    src: "/images/rooms/deluxe-c-1.jpeg",
+    alt: "Deluxe C room with queen bed, leather sofa, and turquoise walls",
+  },
+  {
+    id: "room-14",
+    category: "rooms",
+    src: "/images/rooms/deluxe-c-3.jpeg",
+    alt: "Deluxe C queen bed and tall white wardrobe",
+  },
+  {
+    id: "room-15",
+    category: "rooms",
+    src: "/images/rooms/deluxe-c-4.jpeg",
+    alt: "Deluxe C flat-screen TV, mirror, and lotus artwork",
+  },
+  {
+    id: "room-16",
+    category: "rooms",
+    src: "/images/rooms/deluxe-c-6.jpeg",
+    alt: "Deluxe C coffee-and-tea kettle, mini fridge, and bathroom doorway",
+  },
+  {
+    id: "room-17",
+    category: "rooms",
+    src: "/images/rooms/deluxe-c-7.jpeg",
+    alt: "Deluxe C private tiled shower bathroom",
   },
 ];
 

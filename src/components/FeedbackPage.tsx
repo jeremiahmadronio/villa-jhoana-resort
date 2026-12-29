@@ -1,21 +1,28 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Phone, Star } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 
-const PLATFORM_SCORES = [
-  { name: "Google", score: "4.0" },
-  { name: "TripAdvisor", score: "3.2" },
-  { name: "Facebook", score: "3.9" },
-  { name: "Booking.com", score: "8.0", suffix: "/10" },
+type PlatformFilter = "ALL" | "GOOGLE" | "TRIPADVISOR" | "FACEBOOK" | "BOOKING.COM";
+
+const PLATFORM_SCORES: {
+  id: Exclude<PlatformFilter, "ALL">;
+  name: string;
+  score: string;
+  suffix?: string;
+}[] = [
+  { id: "GOOGLE", name: "Google", score: "4.0" },
+  { id: "TRIPADVISOR", name: "TripAdvisor", score: "3.2" },
+  { id: "FACEBOOK", name: "Facebook", score: "3.9" },
+  { id: "BOOKING.COM", name: "Booking.com", score: "8.0", suffix: "/10" },
 ];
 
 interface GuestReview {
   id: string;
-  platform: "BOOKING.COM" | "GOOGLE" | "FACEBOOK";
+  platform: Exclude<PlatformFilter, "ALL">;
   score10?: string;
   stars?: number;
   quote: string;
@@ -101,6 +108,33 @@ const REVIEWS: GuestReview[] = [
     author: "Katrina D.",
     date: "6 weeks ago",
   },
+  {
+    id: "rev-10",
+    platform: "TRIPADVISOR",
+    stars: 4,
+    quote:
+      "Nice getaway just outside Metro Manila. The lagoon pool and slides kept the kids busy all afternoon and the staff were courteous.",
+    author: "Migs V.",
+    date: "October",
+  },
+  {
+    id: "rev-11",
+    platform: "TRIPADVISOR",
+    stars: 3,
+    quote:
+      "Good location in Angono with spacious rooms and free parking. Some bathroom fixtures could use updating, but overall a relaxing swim.",
+    author: "Liza T.",
+    date: "September",
+  },
+  {
+    id: "rev-12",
+    platform: "FACEBOOK",
+    stars: 4,
+    quote:
+      "Booked the function hall and pool for our reunion. Smooth coordination with the front desk and clean pool water.",
+    author: "Dennis M.",
+    date: "2 months ago",
+  },
 ];
 
 const RATING_LABELS = [
@@ -116,6 +150,7 @@ export function FeedbackPage() {
   const { mode } = useTheme();
   const isNight = mode === "night";
 
+  const [activePlatform, setActivePlatform] = useState<PlatformFilter>("ALL");
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [name, setName] = useState("");
@@ -123,6 +158,11 @@ export function FeedbackPage() {
   const [stayDate, setStayDate] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  const visibleReviews = useMemo(() => {
+    if (activePlatform === "ALL") return REVIEWS;
+    return REVIEWS.filter((r) => r.platform === activePlatform);
+  }, [activePlatform]);
 
   const displayRating = hoveredRating || rating;
 
@@ -210,8 +250,21 @@ export function FeedbackPage() {
           <div
             className={`flex flex-col justify-between gap-6 rounded-[24px] border p-6 transition-all duration-700 sm:p-8 lg:flex-row lg:items-center ${cardSurface}`}
           >
-            {/* Left Overall Score */}
-            <div className="flex items-center gap-5">
+            {/* Left Overall Score (Clickable: All Reviews) */}
+            <button
+              type="button"
+              onClick={() => setActivePlatform("ALL")}
+              aria-pressed={activePlatform === "ALL"}
+              className={`flex cursor-pointer items-center gap-5 rounded-[18px] p-2.5 text-left transition-all duration-200 ${
+                activePlatform === "ALL"
+                  ? isNight
+                    ? "bg-white/[0.06] ring-1 ring-[#ebd089]/50"
+                    : "bg-[#f3eee5] ring-1 ring-[#122030]/20"
+                  : isNight
+                    ? "hover:bg-white/[0.04]"
+                    : "hover:bg-[#f3eee5]/60"
+              }`}
+            >
               <span
                 className={`text-[44px] font-semibold leading-none tabular-nums tracking-[-0.03em] sm:text-[50px] ${
                   isNight ? "text-[#ebd089]" : "text-[#122030]"
@@ -237,7 +290,7 @@ export function FeedbackPage() {
                   ))}
                 </div>
                 <p className="mt-1.5 text-[14px] font-semibold">
-                  Overall rating
+                  All reviews
                 </p>
                 <p
                   className={`text-[12.5px] ${
@@ -247,69 +300,142 @@ export function FeedbackPage() {
                   from 953 guest reviews
                 </p>
               </div>
-            </div>
+            </button>
 
-            {/* Right 4 Platform Pills */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-3.5">
-              {PLATFORM_SCORES.map((platform) => (
-                <div
-                  key={platform.name}
-                  className={`min-w-[132px] rounded-[16px] px-4 py-3.5 transition-colors duration-700 ${
-                    isNight ? "bg-[#090e18]/80" : "bg-[#f3eee5]"
-                  }`}
-                >
-                  <span
-                    className={`block text-[11.5px] font-medium ${
-                      isNight ? "text-[#d5cfc2]/70" : "text-[#525b66]"
+            {/* Right 4 Interactive Platform Filter Cards */}
+            <div
+              className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-3.5"
+              role="tablist"
+              aria-label="Filter reviews by platform"
+            >
+              {PLATFORM_SCORES.map((platform) => {
+                const isSelected = activePlatform === platform.id;
+                return (
+                  <button
+                    key={platform.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() =>
+                      setActivePlatform((prev) =>
+                        prev === platform.id ? "ALL" : platform.id
+                      )
+                    }
+                    className={`min-w-[132px] cursor-pointer rounded-[16px] px-4 py-3.5 text-left transition-all duration-200 ${
+                      isSelected
+                        ? isNight
+                          ? "bg-[#ebd089] text-[#0c1626] shadow-sm"
+                          : "bg-[#122030] text-[#faf8f4] shadow-sm"
+                        : isNight
+                          ? "bg-[#090e18]/80 text-[#faf6ef] ring-1 ring-white/[0.06] hover:ring-[#ebd089]/45"
+                          : "bg-[#f3eee5] text-[#122030] hover:bg-[#eae3d6]"
                     }`}
                   >
-                    {platform.name}
-                  </span>
-                  <div className="mt-1 flex items-baseline gap-1">
                     <span
-                      className={`text-[20px] font-semibold leading-none tabular-nums ${
-                        isNight ? "text-[#faf6ef]" : "text-[#122030]"
+                      className={`block text-[11.5px] font-medium ${
+                        isSelected
+                          ? "opacity-80"
+                          : isNight
+                            ? "text-[#d5cfc2]/70"
+                            : "text-[#525b66]"
                       }`}
                     >
-                      {platform.score}
+                      {platform.name}
                     </span>
-                    {platform.suffix && (
-                      <span
-                        className={`text-[12px] ${
-                          isNight ? "text-[#d5cfc2]/55" : "text-[#64707d]"
-                        }`}
-                      >
-                        {platform.suffix}
+                    <div className="mt-1 flex items-baseline gap-1">
+                      <span className="text-[20px] font-semibold leading-none tabular-nums">
+                        {platform.score}
                       </span>
-                    )}
-                  </div>
-                </div>
-              ))}
+                      {platform.suffix && (
+                        <span
+                          className={`text-[12px] ${
+                            isSelected
+                              ? "opacity-75"
+                              : isNight
+                                ? "text-[#d5cfc2]/55"
+                                : "text-[#64707d]"
+                          }`}
+                        >
+                          {platform.suffix}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </section>
 
         {/* Recent Reviews Grid */}
         <section className="mx-auto max-w-[1280px] px-5 pt-14 sm:px-8 sm:pt-16 lg:px-10">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-            <h2
-              className={`font-serif text-[clamp(1.9rem,2.8vw,2.5rem)] font-normal leading-[1.1] tracking-[-0.02em] transition-colors duration-700 ${
-                isNight ? "text-[#faf6ef]" : "text-[#122030]"
-              }`}
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <h2
+                className={`font-serif text-[clamp(1.9rem,2.8vw,2.5rem)] font-normal leading-[1.1] tracking-[-0.02em] transition-colors duration-700 ${
+                  isNight ? "text-[#faf6ef]" : "text-[#122030]"
+                }`}
+              >
+                Recent reviews
+              </h2>
+              <p
+                className={`mt-1 text-[12.5px] transition-colors duration-700 ${
+                  isNight ? "text-[#d5cfc2]/60" : "text-[#64707d]"
+                }`}
+              >
+                Scores appear as published. Booking.com ratings are out of 10.
+              </p>
+            </div>
+
+            {/* Clear Platform Filter Pill Buttons */}
+            <div
+              className="flex flex-wrap items-center gap-2"
+              role="tablist"
+              aria-label="Filter reviews by platform"
             >
-              Recent reviews
-            </h2>
-            <p
-              className={`text-[12.5px] transition-colors duration-700 ${
-                isNight ? "text-[#d5cfc2]/60" : "text-[#64707d]"
-              }`}
-            >
-              Scores appear as published. Booking.com ratings are out of 10.
-            </p>
+              {(
+                [
+                  { id: "ALL", label: "All reviews", score: "3.9" },
+                  { id: "GOOGLE", label: "Google", score: "4.0" },
+                  { id: "TRIPADVISOR", label: "TripAdvisor", score: "3.2" },
+                  { id: "FACEBOOK", label: "Facebook", score: "3.9" },
+                  { id: "BOOKING.COM", label: "Booking.com", score: "8.0" },
+                ] as { id: PlatformFilter; label: string; score: string }[]
+              ).map((tab) => {
+                const isSelected = activePlatform === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setActivePlatform(tab.id)}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium transition-all duration-200 ${
+                      isSelected
+                        ? isNight
+                          ? "bg-[#ebd089] text-[#0c1626]"
+                          : "bg-[#122030] text-[#faf8f4]"
+                        : isNight
+                          ? "border border-white/[0.14] bg-transparent text-[#d5cfc2]/85 hover:border-[#ebd089]/55 hover:text-[#faf6ef]"
+                          : "border border-[#122030]/[0.14] bg-white text-[#2c3b4c] hover:border-[#122030]/40 hover:text-[#122030]"
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span
+                      className={`text-[11.5px] tabular-nums ${
+                        isSelected ? "opacity-80" : "opacity-60"
+                      }`}
+                    >
+                      {tab.score}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {REVIEWS.map((review) => (
+            {visibleReviews.map((review) => (
               <article
                 key={review.id}
                 className={`flex flex-col rounded-[22px] border p-6 transition-all duration-500 ${cardSurface}`}
