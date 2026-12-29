@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -342,20 +342,48 @@ interface RatesPageProps {
   initialRoomId?: string;
 }
 
+function subscribeNoop() {
+  return () => {};
+}
+
+let cachedClientToday: string | null = null;
+function getClientTodayIso() {
+  if (!cachedClientToday) {
+    cachedClientToday = toDateInputValue(new Date());
+  }
+  return cachedClientToday;
+}
+
+function getServerTodayIso() {
+  return "2026-12-30";
+}
+
+function addDaysIso(iso: string, days: number) {
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  const next = new Date(y, m - 1, d + days);
+  return toDateInputValue(next);
+}
+
 export function RatesPage({ initialRoomId }: RatesPageProps = {}) {
   const router = useRouter();
   const { mode } = useTheme();
   const isNight = mode === "night";
 
-  const defaultCheckIn = useMemo(() => toDateInputValue(new Date()), []);
-  const defaultCheckOut = useMemo(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
-    return toDateInputValue(d);
-  }, []);
+  const defaultCheckIn = useSyncExternalStore(
+    subscribeNoop,
+    getClientTodayIso,
+    getServerTodayIso
+  );
+  const defaultCheckOut = useMemo(
+    () => addDaysIso(defaultCheckIn, 1),
+    [defaultCheckIn]
+  );
 
-  const [checkIn, setCheckIn] = useState(defaultCheckIn);
-  const [checkOut, setCheckOut] = useState(defaultCheckOut);
+  const [customCheckIn, setCustomCheckIn] = useState<string | null>(null);
+  const [customCheckOut, setCustomCheckOut] = useState<string | null>(null);
+  const checkIn = customCheckIn ?? defaultCheckIn;
+  const checkOut = customCheckOut ?? defaultCheckOut;
   const [currency, setCurrency] = useState<CurrencyCode>("PHP");
   const [promoInput, setPromoInput] = useState("");
   const [appliedPromo, setAppliedPromo] = useState("");
@@ -435,13 +463,9 @@ export function RatesPage({ initialRoomId }: RatesPageProps = {}) {
   }, [checkIn, checkOut]);
 
   const handleCheckInChange = (value: string) => {
-    setCheckIn(value);
+    setCustomCheckIn(value);
     if (value >= checkOut) {
-      const [y, m, d] = value.split("-").map(Number);
-      if (y && m && d) {
-        const next = new Date(y, m - 1, d + 1);
-        setCheckOut(toDateInputValue(next));
-      }
+      setCustomCheckOut(addDaysIso(value, 1));
     }
   };
 
@@ -650,7 +674,7 @@ export function RatesPage({ initialRoomId }: RatesPageProps = {}) {
                     type="date"
                     value={checkOut}
                     min={checkIn}
-                    onChange={(e) => setCheckOut(e.target.value)}
+                    onChange={(e) => setCustomCheckOut(e.target.value)}
                     className={`w-full rounded-full border px-4 py-2.5 text-[14px] tabular-nums transition-colors focus:outline-none ${isNight
                         ? "border-white/[0.14] bg-[#090e18] text-[#faf6ef] focus:border-[#ebd089] [color-scheme:dark]"
                         : "border-[#122030]/[0.14] bg-[#faf8f4] text-[#122030] focus:border-[#122030]"

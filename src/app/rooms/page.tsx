@@ -1,3 +1,4 @@
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { RatesPage } from "@/components/RatesPage";
 
@@ -10,7 +11,15 @@ interface RoomsRouteProps {
   searchParams: Promise<{ room?: string }>;
 }
 
-export default async function RoomsRoute({ searchParams }: RoomsRouteProps) {
+async function RoomsWithParams({ searchParams }: RoomsRouteProps) {
   const { room } = await searchParams;
   return <RatesPage initialRoomId={room} />;
+}
+
+export default function RoomsRoute({ searchParams }: RoomsRouteProps) {
+  return (
+    <Suspense fallback={<RatesPage />}>
+      <RoomsWithParams searchParams={searchParams} />
+    </Suspense>
+  );
 }

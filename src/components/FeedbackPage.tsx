@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState, useSyncExternalStore } from "react";
-import { CheckCircle2, Phone, Star, X } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Phone, Star, X } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
@@ -182,6 +182,7 @@ export function FeedbackPage() {
   const isNight = mode === "night";
 
   const [activePlatform, setActivePlatform] = useState<PlatformFilter>("ALL");
+  const [reviewPage, setReviewPage] = useState(1);
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [name, setName] = useState("");
@@ -218,6 +219,22 @@ export function FeedbackPage() {
     return allReviews.filter((r) => r.platform === activePlatform);
   }, [activePlatform, allReviews]);
 
+  const MOBILE_REVIEWS_PER_PAGE = 4;
+  const totalReviewPages = Math.max(
+    1,
+    Math.ceil(visibleReviews.length / MOBILE_REVIEWS_PER_PAGE)
+  );
+  const safeReviewPage = Math.min(reviewPage, totalReviewPages);
+  const mobileVisibleReviews = useMemo(() => {
+    const start = (safeReviewPage - 1) * MOBILE_REVIEWS_PER_PAGE;
+    return visibleReviews.slice(start, start + MOBILE_REVIEWS_PER_PAGE);
+  }, [visibleReviews, safeReviewPage]);
+
+  const handlePlatformChange = (platform: PlatformFilter) => {
+    setActivePlatform(platform);
+    setReviewPage(1);
+  };
+
   const totalReviewCount = 953 + savedReviews.length;
 
   const displayRating = hoveredRating || rating;
@@ -251,6 +268,7 @@ export function FeedbackPage() {
 
     setSubmittedReview(newReview);
     setActivePlatform("ALL");
+    setReviewPage(1);
     setRating(0);
     setHoveredRating(0);
     setName("");
@@ -297,7 +315,7 @@ export function FeedbackPage() {
               Feedback
             </p>
             <h1
-              className={`font-serif mt-1 text-[clamp(1.85rem,2.9vw,2.6rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 ${
+              className={`font-serif mt-1 text-[clamp(1.6rem,6vw,2.1rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 sm:text-[clamp(1.9rem,2.9vw,2.6rem)] ${
                 isNight ? "text-[#faf6ef]" : "text-[#122030]"
               }`}
             >
@@ -307,14 +325,14 @@ export function FeedbackPage() {
         </section>
 
         {/* Single Clean Rating Summary + Platform Filter Bar */}
-        <section className="mx-auto max-w-[1280px] px-5 pt-6 sm:px-8 lg:px-10">
+        <section className="mx-auto max-w-[1280px] px-5 pt-5 sm:px-8 sm:pt-6 lg:px-10">
           <div
-            className={`flex flex-col justify-between gap-5 rounded-[22px] border px-6 py-5 transition-all duration-700 sm:px-7 lg:flex-row lg:items-center ${cardSurface}`}
+            className={`flex flex-col justify-between gap-4 rounded-[20px] border p-4 transition-all duration-700 sm:gap-5 sm:rounded-[22px] sm:px-7 sm:py-5 lg:flex-row lg:items-center ${cardSurface}`}
           >
             {/* Left Overall Score */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3.5 sm:gap-4">
               <span
-                className={`text-[40px] font-semibold leading-none tabular-nums tracking-[-0.03em] sm:text-[44px] ${
+                className={`text-[36px] font-semibold leading-none tabular-nums tracking-[-0.03em] sm:text-[44px] ${
                   isNight ? "text-[#ebd089]" : "text-[#122030]"
                 }`}
               >
@@ -352,7 +370,7 @@ export function FeedbackPage() {
 
             {/* Right: Single Set of Clean Filter Pill Buttons */}
             <div
-              className="flex flex-wrap items-center gap-2"
+              className="flex flex-wrap items-center gap-1.5 sm:gap-2"
               role="tablist"
               aria-label="Filter reviews by platform"
             >
@@ -360,8 +378,8 @@ export function FeedbackPage() {
                 type="button"
                 role="tab"
                 aria-selected={activePlatform === "ALL"}
-                onClick={() => setActivePlatform("ALL")}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-semibold transition-all duration-200 ${
+                onClick={() => handlePlatformChange("ALL")}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-all duration-200 sm:px-4 sm:py-2 sm:text-[13px] ${
                   activePlatform === "ALL"
                     ? isNight
                       ? "bg-[#ebd089] text-[#0c1626]"
@@ -372,7 +390,7 @@ export function FeedbackPage() {
                 }`}
               >
                 <span>All</span>
-                <span className="text-[11.5px] tabular-nums opacity-75">
+                <span className="text-[11px] tabular-nums opacity-75 sm:text-[11.5px]">
                   3.9
                 </span>
               </button>
@@ -385,8 +403,8 @@ export function FeedbackPage() {
                     type="button"
                     role="tab"
                     aria-selected={isSelected}
-                    onClick={() => setActivePlatform(platform.id)}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-semibold transition-all duration-200 ${
+                    onClick={() => handlePlatformChange(platform.id)}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-all duration-200 sm:px-4 sm:py-2 sm:text-[13px] ${
                       isSelected
                         ? isNight
                           ? "bg-[#ebd089] text-[#0c1626]"
@@ -397,7 +415,7 @@ export function FeedbackPage() {
                     }`}
                   >
                     <span>{platform.name}</span>
-                    <span className="text-[11.5px] tabular-nums opacity-75">
+                    <span className="text-[11px] tabular-nums opacity-75 sm:text-[11.5px]">
                       {platform.score}
                       {platform.suffix ?? ""}
                     </span>
@@ -411,17 +429,150 @@ export function FeedbackPage() {
         {/* Recent Reviews Grid */}
         <section
           id="recent-reviews"
-          className="mx-auto max-w-[1280px] scroll-mt-24 px-5 pt-8 sm:px-8 lg:px-10"
+          className="mx-auto max-w-[1280px] scroll-mt-24 px-5 pt-6 sm:px-8 sm:pt-8 lg:px-10"
         >
-          <h2
-            className={`font-serif text-[26px] font-normal leading-[1.1] tracking-[-0.02em] transition-colors duration-700 ${
-              isNight ? "text-[#faf6ef]" : "text-[#122030]"
-            }`}
-          >
-            Recent reviews
-          </h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2
+              className={`font-serif text-[23px] font-normal leading-[1.1] tracking-[-0.02em] transition-colors duration-700 sm:text-[26px] ${
+                isNight ? "text-[#faf6ef]" : "text-[#122030]"
+              }`}
+            >
+              Recent reviews
+            </h2>
+            <a
+              href="#leave-feedback"
+              className={`rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition-colors sm:hidden ${
+                isNight
+                  ? "border-[#ebd089]/40 text-[#ebd089]"
+                  : "border-[#122030]/20 bg-white text-[#122030]"
+              }`}
+            >
+              Write a review
+            </a>
+          </div>
 
-          <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {/* Mobile-only Paginated Review List (4 per page) */}
+          <div className="mt-4 sm:hidden">
+            <div className="grid grid-cols-1 gap-3.5">
+              {mobileVisibleReviews.map((review) => (
+                <article
+                  key={review.id}
+                  className={`flex flex-col rounded-[18px] border p-4 transition-all duration-500 ${cardSurface}`}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    {review.score10 ? (
+                      <span
+                        className={`inline-flex items-baseline gap-0.5 rounded-full px-2.5 py-0.5 text-[12px] font-semibold tabular-nums ${
+                          isNight
+                            ? "bg-[#ebd089] text-[#0c1626]"
+                            : "bg-[#122030] text-[#faf8f4]"
+                        }`}
+                      >
+                        <span>{review.score10}</span>
+                        <span className="text-[10px] opacity-75">/10</span>
+                      </span>
+                    ) : (
+                      <div
+                        className="flex items-center gap-0.5"
+                        aria-label={`${review.stars} out of 5 stars`}
+                      >
+                        {[1, 2, 3, 4, 5].map((i) => (
+                          <Star
+                            key={i}
+                            className={`h-3.5 w-3.5 ${
+                              i <= (review.stars ?? 0)
+                                ? isNight
+                                  ? "fill-[#ebd089] text-[#ebd089]"
+                                  : "fill-[#9e1116] text-[#9e1116]"
+                                : isNight
+                                  ? "text-white/20"
+                                  : "text-[#122030]/20"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    )}
+
+                    <span
+                      className={`text-[10px] font-semibold uppercase tracking-[0.14em] ${
+                        isNight ? "text-[#d5cfc2]/60" : "text-[#64707d]"
+                      }`}
+                    >
+                      {review.platform}
+                    </span>
+                  </div>
+
+                  <p
+                    className={`mt-3 text-[13.5px] leading-[1.6] transition-colors duration-700 ${
+                      isNight ? "text-[#ebe6da]/88" : "text-[#2c3b4c]"
+                    }`}
+                  >
+                    &ldquo;{review.quote}&rdquo;
+                  </p>
+
+                  <div
+                    className={`mt-3.5 flex items-baseline justify-between gap-3 border-t pt-3 text-[12.5px] transition-colors duration-700 ${
+                      isNight
+                        ? "border-white/[0.08]"
+                        : "border-[#122030]/[0.08]"
+                    }`}
+                  >
+                    <span className="font-semibold">{review.author}</span>
+                    <span
+                      className={
+                        isNight ? "text-[#d5cfc2]/60" : "text-[#64707d]"
+                      }
+                    >
+                      {review.date}
+                    </span>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {totalReviewPages > 1 && (
+              <div className="mt-5 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  disabled={safeReviewPage <= 1}
+                  onClick={() => setReviewPage((p) => Math.max(1, p - 1))}
+                  className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-4 py-2 text-[12.5px] font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-35 ${
+                    isNight
+                      ? "border-white/[0.16] bg-white/[0.04] text-[#faf6ef]"
+                      : "border-[#122030]/[0.16] bg-white text-[#122030]"
+                  }`}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  <span>Prev</span>
+                </button>
+                <span
+                  className={`text-[12.5px] font-semibold tabular-nums ${
+                    isNight ? "text-[#d5cfc2]" : "text-[#475363]"
+                  }`}
+                >
+                  Page {safeReviewPage} of {totalReviewPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={safeReviewPage >= totalReviewPages}
+                  onClick={() =>
+                    setReviewPage((p) => Math.min(totalReviewPages, p + 1))
+                  }
+                  className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-4 py-2 text-[12.5px] font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-35 ${
+                    isNight
+                      ? "border-white/[0.16] bg-white/[0.04] text-[#faf6ef]"
+                      : "border-[#122030]/[0.16] bg-white text-[#122030]"
+                  }`}
+                >
+                  <span>Next</span>
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Tablet & Desktop Full Review Grid */}
+          <div className="mt-7 hidden grid-cols-1 gap-5 sm:grid md:grid-cols-2 lg:grid-cols-3">
             {visibleReviews.map((review) => (
               <article
                 key={review.id}
@@ -505,8 +656,9 @@ export function FeedbackPage() {
           <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
             {/* Feedback Form Card */}
             <form
+              id="leave-feedback"
               onSubmit={handleSubmit}
-              className={`rounded-[24px] border p-7 transition-all duration-700 sm:p-9 lg:col-span-8 ${cardSurface}`}
+              className={`scroll-mt-24 rounded-[20px] border p-5 transition-all duration-700 sm:rounded-[24px] sm:p-9 lg:col-span-8 ${cardSurface}`}
             >
               <h2
                 className={`font-serif text-[clamp(1.75rem,2.4vw,2.2rem)] font-normal leading-tight tracking-[-0.015em] ${
@@ -667,7 +819,7 @@ export function FeedbackPage() {
               <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
                 <button
                   type="submit"
-                  className={`cursor-pointer rounded-full px-6 py-3 text-[13.5px] font-semibold transition-all duration-200 ${
+                  className={`w-full cursor-pointer rounded-full px-6 py-3 text-[13.5px] font-semibold transition-all duration-200 sm:w-auto ${
                     isNight
                       ? "bg-[#ebd089] text-[#0c1626] hover:bg-[#f4dda0]"
                       : "bg-[#122030] text-[#faf8f4] hover:bg-[#1c334d]"

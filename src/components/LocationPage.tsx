@@ -49,7 +49,7 @@ export function LocationPage() {
             isNight ? "border-white/[0.08]" : "border-[#122030]/[0.08]"
           }`}
         >
-          <div className="mx-auto max-w-[1280px] px-5 pb-6 pt-7 sm:px-8 sm:pb-7 sm:pt-8 lg:px-10">
+          <div className="mx-auto max-w-[1280px] px-5 pb-5 pt-6 sm:px-8 sm:pb-7 sm:pt-8 lg:px-10">
             <div>
               <p
                 className={`text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors duration-700 ${
@@ -59,7 +59,7 @@ export function LocationPage() {
                 Location
               </p>
               <h1
-                className={`font-serif mt-1.5 text-[clamp(1.9rem,3vw,2.75rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 ${
+                className={`font-serif mt-1 text-[clamp(1.6rem,6vw,2.1rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 sm:mt-1.5 sm:text-[clamp(1.9rem,3vw,2.75rem)] ${
                   isNight ? "text-[#faf6ef]" : "text-[#122030]"
                 }`}
               >
@@ -70,11 +70,11 @@ export function LocationPage() {
         </section>
 
         {/* Map & Concierge Address Grid */}
-        <section className="mx-auto max-w-[1280px] px-5 pb-16 pt-7 sm:px-8 sm:pt-9 lg:px-10 lg:pb-20">
-          <div className="grid grid-cols-1 items-stretch gap-7 lg:grid-cols-12">
+        <section className="mx-auto max-w-[1280px] px-5 pb-12 pt-5 sm:px-8 sm:pb-16 sm:pt-8 lg:px-10 lg:pb-20">
+          <div className="grid grid-cols-1 items-stretch gap-5 sm:gap-7 lg:grid-cols-12">
             {/* Embedded Google Map */}
             <div
-              className={`relative min-h-[380px] overflow-hidden rounded-[24px] border transition-all duration-700 sm:min-h-[440px] lg:col-span-7 lg:min-h-[520px] ${
+              className={`relative h-[260px] overflow-hidden rounded-[20px] border transition-all duration-700 sm:h-[380px] sm:rounded-[24px] lg:col-span-7 lg:h-auto lg:min-h-[480px] ${
                 isNight
                   ? "border-white/[0.1] bg-[#0e1627] shadow-[0_22px_54px_-24px_rgba(0,0,0,0.72)]"
                   : "border-[#122030]/[0.08] bg-white shadow-[0_18px_46px_-24px_rgba(18,32,48,0.14)]"
@@ -83,9 +83,12 @@ export function LocationPage() {
               <iframe
                 title="Villa Jhoana Resort Google Map"
                 src={MAPS_EMBED_URL}
+                width="100%"
+                height="100%"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className={`h-full w-full border-0 transition-all duration-700 ${
+                style={{ width: "100%", height: "100%", border: 0 }}
+                className={`absolute inset-0 block h-full w-full ${
                   isNight
                     ? "invert-[0.9] hue-rotate-180 contrast-[0.92] brightness-[0.92]"
                     : ""
@@ -95,7 +98,7 @@ export function LocationPage() {
 
             {/* Address & Front Desk Card */}
             <div
-              className={`flex flex-col rounded-[24px] border p-7 transition-all duration-700 sm:p-8 lg:col-span-5 ${
+              className={`flex flex-col rounded-[20px] border p-5 transition-all duration-700 sm:rounded-[24px] sm:p-8 lg:col-span-5 ${
                 isNight
                   ? "border-white/[0.1] bg-[#0e1627]/92 shadow-[0_22px_54px_-24px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.05)]"
                   : "border-[#122030]/[0.08] bg-white shadow-[0_18px_46px_-24px_rgba(18,32,48,0.12),0_2px_6px_rgba(18,32,48,0.03)]"
@@ -190,62 +193,53 @@ export function LocationPage() {
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="mt-6 flex flex-col gap-2.5">
+              {/* Action Buttons (50/50 side-by-side on mobile, stacked on sm+) */}
+              <div className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-6 sm:flex sm:flex-col">
                 <a
                   href={MAPS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`group inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-[13.5px] font-semibold transition-all duration-200 ${
+                  className={`group inline-flex w-full items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-[13px] font-semibold transition-all duration-200 sm:gap-2 sm:px-5 sm:py-3 sm:text-[13.5px] ${
                     isNight
                       ? "bg-[#ebd089] text-[#0c1626] hover:bg-[#f4dda0]"
                       : "bg-[#122030] text-[#faf8f4] hover:bg-[#1c334d]"
                   }`}
                 >
-                  <span>Get directions</span>
+                  <span>Directions</span>
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </a>
 
                 <a
                   href="tel:+639174535311"
-                  className={`inline-flex w-full items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-[13px] font-medium transition-all duration-200 ${
+                  className={`inline-flex w-full items-center justify-center gap-1.5 rounded-full border px-4 py-2.5 text-[13px] font-medium transition-all duration-200 sm:gap-2 sm:px-5 ${
                     isNight
                       ? "border-white/[0.15] text-[#e9e4d8] hover:border-[#ebd089]/60 hover:text-[#ebd089]"
                       : "border-[#122030]/[0.14] text-[#2c3b4c] hover:border-[#122030]/40 hover:text-[#122030]"
                   }`}
                 >
                   <Phone className="h-3.5 w-3.5" />
-                  <span>Call the front desk</span>
+                  <span>Call desk</span>
                 </a>
               </div>
-
-              <p
-                className={`mt-4 text-[11.5px] leading-relaxed transition-colors duration-700 ${
-                  isNight ? "text-[#d5cfc2]/55" : "text-[#64707d]"
-                }`}
-              >
-                The map loads from Google Maps. If it doesn&apos;t show on your
-                connection, use &ldquo;Get directions&rdquo; instead.
-              </p>
             </div>
           </div>
         </section>
 
         {/* Getting Here — 3-Column Editorial Arrival Guide */}
-        <section className="mx-auto max-w-[1280px] px-5 pb-24 sm:px-8 lg:px-10 lg:pb-28">
+        <section className="mx-auto max-w-[1280px] px-5 pb-16 sm:px-8 sm:pb-24 lg:px-10 lg:pb-28">
           <h2
-            className={`font-serif text-[clamp(2rem,3vw,2.7rem)] font-normal leading-[1.1] tracking-[-0.02em] transition-colors duration-700 ${
+            className={`font-serif text-[clamp(1.6rem,6vw,2.1rem)] font-normal leading-[1.1] tracking-[-0.02em] transition-colors duration-700 sm:text-[clamp(2rem,3vw,2.7rem)] ${
               isNight ? "text-[#faf6ef]" : "text-[#122030]"
             }`}
           >
             Getting here
           </h2>
 
-          <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-10">
+          <div className="mt-5 grid grid-cols-1 gap-5 sm:mt-8 sm:gap-8 md:grid-cols-3 lg:gap-10">
             {ARRIVAL_STEPS.map((step) => (
               <div
                 key={step.number}
-                className={`border-t pt-6 transition-colors duration-700 ${
+                className={`border-t pt-4 transition-colors duration-700 sm:pt-6 ${
                   isNight ? "border-white/[0.1]" : "border-[#122030]/[0.1]"
                 }`}
               >
@@ -258,7 +252,7 @@ export function LocationPage() {
                     {step.number}
                   </span>
                   <h3
-                    className={`text-[16px] font-semibold tracking-[-0.01em] transition-colors duration-700 ${
+                    className={`text-[15.5px] font-semibold tracking-[-0.01em] transition-colors duration-700 sm:text-[16px] ${
                       isNight ? "text-[#faf6ef]" : "text-[#122030]"
                     }`}
                   >
@@ -266,7 +260,7 @@ export function LocationPage() {
                   </h3>
                 </div>
                 <p
-                  className={`mt-3 text-[14px] leading-[1.7] transition-colors duration-700 ${
+                  className={`mt-2 text-[13.5px] leading-[1.65] transition-colors duration-700 sm:mt-3 sm:text-[14px] sm:leading-[1.7] ${
                     isNight ? "text-[#d5cfc2]/80" : "text-[#525b66]"
                   }`}
                 >

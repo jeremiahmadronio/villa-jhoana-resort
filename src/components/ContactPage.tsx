@@ -116,7 +116,7 @@ export function ContactPage() {
               Contact Us
             </p>
             <h1
-              className={`font-serif mt-1 text-[clamp(1.85rem,2.9vw,2.6rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 ${
+              className={`font-serif mt-1 text-[clamp(1.6rem,6vw,2.1rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 sm:text-[clamp(1.9rem,2.9vw,2.6rem)] ${
                 isNight ? "text-[#faf6ef]" : "text-[#122030]"
               }`}
             >
@@ -126,11 +126,11 @@ export function ContactPage() {
         </section>
 
         {/* Main 2-Column Layout */}
-        <section className="mx-auto max-w-[1280px] px-5 pb-24 pt-7 sm:px-8 lg:px-10 lg:pb-28">
-          <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
+        <section className="mx-auto max-w-[1280px] px-5 pb-16 pt-5 sm:px-8 sm:pb-24 sm:pt-7 lg:px-10 lg:pb-28">
+          <div className="grid grid-cols-1 items-start gap-5 sm:gap-7 lg:grid-cols-12">
             {/* Left Column: Essential Resort Contact Info */}
             <aside
-              className={`overflow-hidden rounded-[24px] border transition-all duration-700 lg:col-span-5 ${cardSurface}`}
+              className={`overflow-hidden rounded-[20px] border transition-all duration-700 sm:rounded-[24px] lg:col-span-5 ${cardSurface}`}
             >
               <div
                 className={`divide-y ${
@@ -138,16 +138,16 @@ export function ContactPage() {
                 }`}
               >
                 {/* Call or Text */}
-                <div className="flex items-start gap-4 p-6 sm:p-7">
+                <div className="flex items-start gap-3.5 p-4 sm:gap-4 sm:p-7">
                   <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border ${iconBadgeClass}`}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border sm:h-10 sm:w-10 ${iconBadgeClass}`}
                     aria-hidden="true"
                   >
                     <Phone className="h-4 w-4 stroke-[1.75]" />
                   </span>
                   <div>
                     <p
-                      className={`text-[10.5px] font-semibold uppercase tracking-[0.16em] ${
+                      className={`text-[10px] font-semibold uppercase tracking-[0.16em] sm:text-[10.5px] ${
                         isNight ? "text-[#ebd089]" : "text-[#9e1116]"
                       }`}
                     >
@@ -155,7 +155,7 @@ export function ContactPage() {
                     </p>
                     <a
                       href="tel:+639174535311"
-                      className={`mt-1 block text-[19px] font-semibold tabular-nums transition-colors ${
+                      className={`mt-0.5 block text-[17px] font-semibold tabular-nums transition-colors sm:mt-1 sm:text-[19px] ${
                         isNight
                           ? "text-[#faf6ef] hover:text-[#ebd089]"
                           : "text-[#122030] hover:text-[#9e1116]"
@@ -164,7 +164,7 @@ export function ContactPage() {
                       +63 917 453 5311
                     </a>
                     <p
-                      className={`mt-1 text-[13px] ${
+                      className={`mt-0.5 text-[12.5px] sm:mt-1 sm:text-[13px] ${
                         isNight ? "text-[#d5cfc2]/70" : "text-[#5a6472]"
                       }`}
                     >
@@ -174,16 +174,16 @@ export function ContactPage() {
                 </div>
 
                 {/* Email */}
-                <div className="flex items-start gap-4 p-6 sm:p-7">
+                <div className="flex items-start gap-3.5 p-4 sm:gap-4 sm:p-7">
                   <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border ${iconBadgeClass}`}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border sm:h-10 sm:w-10 ${iconBadgeClass}`}
                     aria-hidden="true"
                   >
                     <Mail className="h-4 w-4 stroke-[1.75]" />
                   </span>
                   <div className="min-w-0">
                     <p
-                      className={`text-[10.5px] font-semibold uppercase tracking-[0.16em] ${
+                      className={`text-[10px] font-semibold uppercase tracking-[0.16em] sm:text-[10.5px] ${
                         isNight ? "text-[#ebd089]" : "text-[#9e1116]"
                       }`}
                     >
@@ -191,7 +191,7 @@ export function ContactPage() {
                     </p>
                     <a
                       href="mailto:villajhoanaresort@yahoo.com"
-                      className={`mt-1 block break-all text-[16px] font-semibold transition-colors ${
+                      className={`mt-0.5 block break-all text-[15px] font-semibold transition-colors sm:mt-1 sm:text-[16px] ${
                         isNight
                           ? "text-[#faf6ef] hover:text-[#ebd089]"
                           : "text-[#122030] hover:text-[#9e1116]"
@@ -203,23 +203,23 @@ export function ContactPage() {
                 </div>
 
                 {/* Address */}
-                <div className="flex items-start gap-4 p-6 sm:p-7">
+                <div className="flex items-start gap-3.5 p-4 sm:gap-4 sm:p-7">
                   <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border ${iconBadgeClass}`}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border sm:h-10 sm:w-10 ${iconBadgeClass}`}
                     aria-hidden="true"
                   >
                     <MapPin className="h-4 w-4 stroke-[1.75]" />
                   </span>
                   <div>
                     <p
-                      className={`text-[10.5px] font-semibold uppercase tracking-[0.16em] ${
+                      className={`text-[10px] font-semibold uppercase tracking-[0.16em] sm:text-[10.5px] ${
                         isNight ? "text-[#ebd089]" : "text-[#9e1116]"
                       }`}
                     >
                       Visit
                     </p>
                     <p
-                      className={`mt-1 text-[15px] font-medium leading-relaxed ${
+                      className={`mt-0.5 text-[14px] font-medium leading-relaxed sm:mt-1 sm:text-[15px] ${
                         isNight ? "text-[#faf6ef]" : "text-[#122030]"
                       }`}
                     >
@@ -228,7 +228,7 @@ export function ContactPage() {
                     </p>
                     <Link
                       href="/location"
-                      className={`mt-2 inline-flex items-center gap-1 text-[13px] font-semibold transition-colors ${
+                      className={`mt-1.5 inline-flex items-center gap-1 text-[13px] font-semibold transition-colors sm:mt-2 ${
                         isNight
                           ? "text-[#ebd089] hover:text-[#fae6b1]"
                           : "text-[#9e1116] hover:text-[#122030]"
@@ -245,17 +245,17 @@ export function ContactPage() {
             {/* Right Column: Clean, Focused Message Form */}
             <form
               onSubmit={handleSubmit}
-              className={`rounded-[24px] border p-6 transition-all duration-700 sm:p-8 lg:col-span-7 ${cardSurface}`}
+              className={`rounded-[20px] border p-5 transition-all duration-700 sm:rounded-[24px] sm:p-8 lg:col-span-7 ${cardSurface}`}
             >
               <h2
-                className={`font-serif text-[28px] font-normal leading-tight tracking-[-0.015em] ${
+                className={`font-serif text-[23px] font-normal leading-tight tracking-[-0.015em] sm:text-[28px] ${
                   isNight ? "text-[#faf6ef]" : "text-[#122030]"
                 }`}
               >
                 Send us a message
               </h2>
 
-              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="mt-5 grid grid-cols-1 gap-3.5 sm:mt-6 sm:grid-cols-2 sm:gap-4">
                 <div>
                   <label
                     htmlFor="contact-name"
@@ -311,14 +311,39 @@ export function ContactPage() {
                   >
                     Contact phone (optional)
                   </label>
-                  <input
-                    id="contact-phone"
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+63 9XX XXX XXXX"
-                    className={inputClass}
-                  />
+                  <div
+                    className={`flex items-center overflow-hidden rounded-full border transition-colors ${
+                      isNight
+                        ? "border-white/[0.14] bg-[#090e18] focus-within:border-[#ebd089]"
+                        : "border-[#122030]/[0.14] bg-[#faf8f4] focus-within:border-[#122030]"
+                    }`}
+                  >
+                    <span
+                      className={`shrink-0 border-r px-3.5 py-2.5 text-[13px] font-semibold tabular-nums ${
+                        isNight
+                          ? "border-white/[0.12] text-[#ebd089]"
+                          : "border-[#122030]/[0.12] text-[#122030]"
+                      }`}
+                    >
+                      +63
+                    </span>
+                    <input
+                      id="contact-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      value={phone}
+                      onChange={(e) =>
+                        setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                      }
+                      placeholder="9174535311"
+                      className={`w-full bg-transparent px-3.5 py-2.5 text-[14px] tabular-nums focus:outline-none ${
+                        isNight
+                          ? "text-[#faf6ef] placeholder:text-[#d5cfc2]/40"
+                          : "text-[#122030] placeholder:text-[#64707d]/65"
+                      }`}
+                    />
+                  </div>
                 </div>
 
                 <div>
@@ -357,7 +382,7 @@ export function ContactPage() {
                 </label>
                 <textarea
                   id="contact-message"
-                  rows={5}
+                  rows={4}
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
@@ -383,7 +408,7 @@ export function ContactPage() {
               <div className="mt-6">
                 <button
                   type="submit"
-                  className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-[13.5px] font-semibold transition-all duration-200 ${
+                  className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-[13.5px] font-semibold transition-all duration-200 sm:w-auto ${
                     isNight
                       ? "bg-[#ebd089] text-[#0c1626] hover:bg-[#f4dda0]"
                       : "bg-[#122030] text-[#faf8f4] hover:bg-[#1c334d]"
