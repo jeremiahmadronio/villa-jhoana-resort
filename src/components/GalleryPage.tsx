@@ -417,15 +417,6 @@ export function GalleryPage() {
                   The villa, the rooms and the hall.
                 </h1>
               </div>
-
-              <p
-                className={`max-w-[300px] text-[13.5px] leading-[1.6] transition-colors duration-700 lg:text-right ${
-                  isNight ? "text-[#d5cfc2]/75" : "text-[#525b66]"
-                }`}
-              >
-                Photos of the pool, grounds, and guest rooms. Tap any photo to
-                open it full-screen.
-              </p>
             </div>
           </div>
         </section>

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   AirVent,
   ArrowRight,
@@ -20,7 +21,6 @@ import {
   Images,
   Layers,
   Minus,
-  Phone,
   Plus,
   Refrigerator,
   ShowerHead,
@@ -38,6 +38,7 @@ import {
 import { useTheme } from "./ThemeProvider";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
+import { PENDING_BOOKING_KEY, type PendingBookingData } from "./BookingPage";
 
 interface RoomOffer {
   id: string;
@@ -342,6 +343,7 @@ interface RatesPageProps {
 }
 
 export function RatesPage({ initialRoomId }: RatesPageProps = {}) {
+  const router = useRouter();
   const { mode } = useTheme();
   const isNight = mode === "night";
 
@@ -522,6 +524,32 @@ export function RatesPage({ initialRoomId }: RatesPageProps = {}) {
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const handleProceedToBooking = () => {
+    if (selectedRooms.length === 0) return;
+    const payload: PendingBookingData = {
+      checkIn,
+      checkOut,
+      nights,
+      currency,
+      promoCode: appliedPromo || undefined,
+      rooms: selectedRooms.map((r) => ({
+        id: r.id,
+        name: r.name,
+        price: r.price,
+        guests: r.guests,
+        extra: r.extra,
+        subtotal: r.subtotal,
+      })),
+      totalPhp: totalAmount,
+    };
+    try {
+      window.localStorage.setItem(PENDING_BOOKING_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage errors
+    }
+    router.push("/book");
+  };
+
   const cardSurface = isNight
     ? "border-white/[0.1] bg-[#0e1627]/92 shadow-[0_22px_54px_-24px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.05)]"
     : "border-[#122030]/[0.08] bg-white shadow-[0_16px_44px_-24px_rgba(18,32,48,0.12),0_2px_6px_rgba(18,32,48,0.03)]";
@@ -545,35 +573,21 @@ export function RatesPage({ initialRoomId }: RatesPageProps = {}) {
             isNight ? "border-white/[0.08]" : "border-[#122030]/[0.08]"
           }`}
         >
-          <div className="mx-auto max-w-[1280px] px-5 pb-6 pt-7 sm:px-8 sm:pb-7 sm:pt-8 lg:px-10">
-            <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
-              <div>
-                <p
-                  className={`text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors duration-700 ${
-                    isNight ? "text-[#ebd089]" : "text-[#9e1116]"
-                  }`}
-                >
-                  Rooms &amp; Overnight Stays
-                </p>
-                <h1
-                  className={`font-serif mt-1.5 text-[clamp(1.9rem,3vw,2.75rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 ${
-                    isNight ? "text-[#faf6ef]" : "text-[#122030]"
-                  }`}
-                >
-                  Seven rooms. Pick your stay.
-                </h1>
-              </div>
-
-              <p
-                className={`max-w-[380px] text-[13.5px] leading-[1.6] transition-colors duration-700 lg:text-right ${
-                  isNight ? "text-[#d5cfc2]/75" : "text-[#525b66]"
-                }`}
-              >
-                Each room is one of a kind (1 unit per room). Pick your dates,
-                add rooms or extra guests, and reserve directly with our front
-                desk.
-              </p>
-            </div>
+          <div className="mx-auto max-w-[1280px] px-5 pb-5 pt-6 sm:px-8 lg:px-10">
+            <p
+              className={`text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors duration-700 ${
+                isNight ? "text-[#ebd089]" : "text-[#9e1116]"
+              }`}
+            >
+              Rooms &amp; Overnight Stays
+            </p>
+            <h1
+              className={`font-serif mt-1 text-[clamp(1.85rem,2.9vw,2.6rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 ${
+                isNight ? "text-[#faf6ef]" : "text-[#122030]"
+              }`}
+            >
+              Seven rooms. Pick your stay.
+            </h1>
           </div>
         </section>
 
@@ -1225,17 +1239,19 @@ export function RatesPage({ initialRoomId }: RatesPageProps = {}) {
                 </div>
 
                 <div className="mt-6 flex flex-col gap-2.5">
-                  <a
-                    href="tel:+639174535311"
-                    className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-[14px] font-semibold transition-all duration-200 ${
+                  <button
+                    type="button"
+                    disabled={selectedRooms.length === 0}
+                    onClick={handleProceedToBooking}
+                    className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 text-[14px] font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-45 ${
                       isNight
                         ? "bg-[#ebd089] text-[#0c1626] hover:bg-[#f4dda0]"
                         : "bg-[#122030] text-[#faf8f4] hover:bg-[#1c334d]"
                     }`}
                   >
-                    <Phone className="h-4 w-4" />
-                    <span>Call or text to reserve</span>
-                  </a>
+                    <span>Book now</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
 
                   <button
                     type="button"
@@ -1272,17 +1288,6 @@ export function RatesPage({ initialRoomId }: RatesPageProps = {}) {
               </div>
             </div>
           </div>
-
-          {/* Bottom Fine Print */}
-          <p
-            className={`mt-5 text-[12.5px] leading-relaxed transition-colors duration-700 ${
-              isNight ? "text-[#d5cfc2]/60" : "text-[#64707d]"
-            }`}
-          >
-            Rates shown follow our published room rates and include taxes and
-            fees. All rooms are non-refundable. Holiday dates, extra mattresses
-            and extra guests may change the total.
-          </p>
         </section>
       </main>
 
@@ -1328,17 +1333,18 @@ export function RatesPage({ initialRoomId }: RatesPageProps = {}) {
               >
                 Review stay
               </button>
-              <a
-                href="tel:+639174535311"
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-colors ${
+              <button
+                type="button"
+                onClick={handleProceedToBooking}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-colors ${
                   isNight
                     ? "bg-[#ebd089] text-[#0c1626] hover:bg-[#f4dda0]"
                     : "bg-[#faf8f4] text-[#122030] hover:bg-white"
                 }`}
               >
-                <Phone className="h-3.5 w-3.5" />
-                <span>Reserve</span>
-              </a>
+                <span>Book now</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
         </div>

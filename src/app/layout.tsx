@@ -27,7 +27,7 @@ const pinyonScript = Pinyon_Script({
 });
 
 export const metadata: Metadata = {
-  title: "Villa Jhoana Resort | Angono, Rizal",
+  title: "Villa Jhoana Resort",
   description:
     "Seven cozy rooms, a lagoon-blue pool with slides, and an events hall for every celebration — just an hour from Manila in Angono, Rizal.",
 };

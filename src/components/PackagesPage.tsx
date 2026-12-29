@@ -380,22 +380,13 @@ export function PackagesPage() {
           {showSwimming && (
             <section id="swimming-rates" className="scroll-mt-24">
               {activeTab === "all" && (
-                <div className="mb-5 flex items-baseline justify-between gap-3">
-                  <h2
-                    className={`font-serif text-[26px] font-normal leading-tight tracking-[-0.015em] ${
-                      isNight ? "text-[#faf6ef]" : "text-[#122030]"
-                    }`}
-                  >
-                    Swimming Rates
-                  </h2>
-                  <span
-                    className={`text-[12.5px] ${
-                      isNight ? "text-[#d5cfc2]/68" : "text-[#5a6472]"
-                    }`}
-                  >
-                    Walk-ins welcome · Per head
-                  </span>
-                </div>
+                <h2
+                  className={`font-serif mb-5 text-[26px] font-normal leading-tight tracking-[-0.015em] ${
+                    isNight ? "text-[#faf6ef]" : "text-[#122030]"
+                  }`}
+                >
+                  Swimming Rates
+                </h2>
               )}
 
               {/* 3 Swimming Session Cards */}
@@ -694,22 +685,13 @@ export function PackagesPage() {
               }`}
             >
               {activeTab === "all" && (
-                <div className="mb-5 flex items-baseline justify-between gap-3">
-                  <h2
-                    className={`font-serif text-[26px] font-normal leading-tight tracking-[-0.015em] ${
-                      isNight ? "text-[#faf6ef]" : "text-[#122030]"
-                    }`}
-                  >
-                    Rainy Days Promo
-                  </h2>
-                  <span
-                    className={`text-[12.5px] ${
-                      isNight ? "text-[#d5cfc2]/68" : "text-[#5a6472]"
-                    }`}
-                  >
-                    Pool bundles &amp; overnight room deals
-                  </span>
-                </div>
+                <h2
+                  className={`font-serif mb-5 text-[26px] font-normal leading-tight tracking-[-0.015em] ${
+                    isNight ? "text-[#faf6ef]" : "text-[#122030]"
+                  }`}
+                >
+                  Rainy Days Promo
+                </h2>
               )}
 
               {/* Part A: Rainy Days Pool Entrance (Group Bundles) */}
@@ -982,22 +964,13 @@ export function PackagesPage() {
               }`}
             >
               {activeTab === "all" && (
-                <div className="mb-5 flex items-baseline justify-between gap-3">
-                  <h2
-                    className={`font-serif text-[26px] font-normal leading-tight tracking-[-0.015em] ${
-                      isNight ? "text-[#faf6ef]" : "text-[#122030]"
-                    }`}
-                  >
-                    Venue Rates
-                  </h2>
-                  <span
-                    className={`text-[12.5px] ${
-                      isNight ? "text-[#d5cfc2]/68" : "text-[#5a6472]"
-                    }`}
-                  >
-                    All venue packages · 8 hours exclusive use
-                  </span>
-                </div>
+                <h2
+                  className={`font-serif mb-5 text-[26px] font-normal leading-tight tracking-[-0.015em] ${
+                    isNight ? "text-[#faf6ef]" : "text-[#122030]"
+                  }`}
+                >
+                  Venue Rates
+                </h2>
               )}
 
               {/* 4 Standard Venue Packages in 2x2 Grid */}
