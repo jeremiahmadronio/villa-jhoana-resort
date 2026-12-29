@@ -308,6 +308,24 @@ const GALLERY_SLOTS: GallerySlot[] = [
     src: "/images/rooms/family-5.jpeg",
     alt: "Family Room spacious tiled bathroom with bathtub and shower",
   },
+  {
+    id: "room-22",
+    category: "rooms",
+    src: "/images/rooms/honeymoon-b-1.jpeg",
+    alt: "Honeymoon Suite B queen bed with warm curtains and lime-green walls",
+  },
+  {
+    id: "room-23",
+    category: "rooms",
+    src: "/images/rooms/honeymoon-b-3.jpeg",
+    alt: "Honeymoon Suite B flat-screen TV, mini fridge, and coffee kettle",
+  },
+  {
+    id: "room-24",
+    category: "rooms",
+    src: "/images/rooms/honeymoon-b-5.jpeg",
+    alt: "Honeymoon Suite B private tiled bathroom with bathtub",
+  },
 ];
 
 const FILTER_TABS: { id: GalleryCategory; label: string }[] = [

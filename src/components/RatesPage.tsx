@@ -70,17 +70,26 @@ const ROOMS: RoomOffer[] = [
     guests: 2,
     beds: "1 queen bed",
     description:
-      "A warm, intimate suite for couples with a queen bed, soft lighting, and coffee-and-tea facilities.",
+      "A bright, intimate suite for two with a queen bed, warm bedside lighting, mini refrigerator, and a private bathtub.",
     fullDetails:
-      "Designed for couples, Honeymoon Suite B includes a queen bed, warm bedside lighting, air conditioning, private bathroom with shower, coffee-and-tea facilities, and complimentary Wi-Fi.",
+      "Designed for couples, Honeymoon Suite B features a queen bed, cable flat-screen television, mini refrigerator, coffee-and-tea kettle, towels, toiletries, air conditioning, private bathroom with bathtub and shower, hot & cold water, and free Wi-Fi.",
     amenities: [
       "1 queen bed",
       "Air conditioning",
-      "Bathroom with shower",
+      "Bathroom with bathtub & shower",
+      "Cable flat-screen TV",
+      "Mini refrigerator",
       "Coffee & tea facilities",
       "Free Wi-Fi in room",
     ],
-    images: [],
+    images: [
+      "/images/rooms/honeymoon-b-1.jpeg",
+      "/images/rooms/honeymoon-b-2.jpeg",
+      "/images/rooms/honeymoon-b-3.jpeg",
+      "/images/rooms/honeymoon-b-4.jpeg",
+      "/images/rooms/honeymoon-b-5.jpeg",
+    ],
+    promoNote: "Rainy Days Promo · ₱2,199",
   },
   {
     id: "deluxe-b",
