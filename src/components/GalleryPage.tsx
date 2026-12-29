@@ -368,6 +368,7 @@ export function GalleryPage() {
   const handleCategoryChange = (nextCategory: GalleryCategory) => {
     setCategory(nextCategory);
     setPage(1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handlePageChange = (nextPage: number) => {
@@ -451,7 +452,7 @@ export function GalleryPage() {
         </section>
 
         {/* Filter Bar + Clean Photo Mosaic (Zero Text Over Photos) */}
-        <section className="mx-auto max-w-[1280px] px-5 pb-24 pt-6 sm:px-8 sm:pt-7 lg:px-10 lg:pb-28">
+        <section className="mx-auto max-w-[1280px] px-5 pb-20 pt-5 sm:px-8 sm:pb-24 sm:pt-7 lg:px-10 lg:pb-28">
           {/* Category Filter Pills & Live Count */}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div

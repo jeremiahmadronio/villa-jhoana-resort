@@ -332,7 +332,7 @@ export function PackagesPage() {
                   Packages
                 </p>
                 <h1
-                  className={`font-serif mt-1 text-[clamp(1.8rem,2.8vw,2.5rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 ${
+                  className={`font-serif mt-1 text-[clamp(1.6rem,6vw,2.1rem)] font-normal leading-[1.08] tracking-[-0.02em] transition-colors duration-700 sm:text-[clamp(1.9rem,2.8vw,2.5rem)] ${
                     isNight ? "text-[#faf6ef]" : "text-[#122030]"
                   }`}
                 >
@@ -340,11 +340,11 @@ export function PackagesPage() {
                 </h1>
               </div>
 
-              {/* Clean Filter Tabs aligned right on desktop, left on mobile */}
+              {/* Clean Filter Tabs: 2x2 grid on mobile, inline row on sm+ */}
               <div
                 role="tablist"
                 aria-label="Package categories"
-                className="flex flex-wrap items-center gap-2"
+                className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center"
               >
                 {PACKAGE_TABS.map((tab) => {
                   const isActive = activeTab === tab.id;
@@ -355,7 +355,7 @@ export function PackagesPage() {
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`cursor-pointer rounded-full px-4 py-2 text-[13px] font-semibold transition-all duration-200 ${
+                      className={`cursor-pointer rounded-full px-3.5 py-2 text-center text-[12.5px] font-semibold transition-all duration-200 sm:px-4 sm:text-[13px] ${
                         isActive
                           ? isNight
                             ? "bg-[#ebd089] text-[#0c1626]"
@@ -375,7 +375,7 @@ export function PackagesPage() {
         </section>
 
         {/* Main Content aligned with Navbar (max-w-1280px) */}
-        <div className="mx-auto max-w-[1280px] px-5 pb-20 pt-6 sm:px-8 lg:px-10">
+        <div className="mx-auto max-w-[1280px] px-5 pb-20 pt-5 sm:px-8 sm:pt-6 lg:px-10">
           {/* SECTION 01: SWIMMING RATES (Top Priority) */}
           {showSwimming && (
             <section id="swimming-rates" className="scroll-mt-24">
@@ -390,25 +390,25 @@ export function PackagesPage() {
               )}
 
               {/* 3 Swimming Session Cards */}
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3.5 sm:gap-5 md:grid-cols-3">
                 {SWIMMING_SESSIONS.map((session) => {
                   const Icon = session.icon;
                   return (
                     <article
                       key={session.id}
-                      className={`flex flex-col rounded-[22px] border p-5 transition-all duration-500 sm:p-6 ${cardSurface}`}
+                      className={`flex flex-col rounded-[20px] border p-4 transition-all duration-500 sm:rounded-[22px] sm:p-6 ${cardSurface}`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <h3
-                            className={`font-serif text-[24px] font-normal leading-tight tracking-[-0.015em] ${
+                            className={`font-serif text-[21px] font-normal leading-tight tracking-[-0.015em] sm:text-[24px] ${
                               isNight ? "text-[#faf6ef]" : "text-[#122030]"
                             }`}
                           >
                             {session.name}
                           </h3>
                           <p
-                            className={`mt-1 inline-flex items-center gap-1.5 text-[13px] font-medium tabular-nums ${
+                            className={`mt-1 inline-flex items-center gap-1.5 text-[12.5px] font-medium tabular-nums sm:text-[13px] ${
                               isNight ? "text-[#ebd089]/90" : "text-[#9e1116]"
                             }`}
                           >
@@ -418,7 +418,7 @@ export function PackagesPage() {
                         </div>
 
                         <span
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${iconBadgeClass}`}
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border sm:h-9 sm:w-9 ${iconBadgeClass}`}
                           aria-hidden="true"
                         >
                           <Icon className="h-4 w-4 stroke-[1.75]" />
@@ -427,19 +427,19 @@ export function PackagesPage() {
 
                       {/* Adult & Kids Rate Rows */}
                       <div
-                        className={`mt-5 divide-y rounded-[14px] px-4 ${
+                        className={`mt-4 divide-y rounded-[14px] px-3.5 sm:mt-5 sm:px-4 ${
                           isNight
                             ? "divide-white/[0.08] bg-[#090e18]/75"
                             : "divide-[#122030]/[0.08] bg-[#faf8f4]"
                         }`}
                       >
-                        <div className="flex items-baseline justify-between py-3.5">
+                        <div className="flex items-baseline justify-between py-3 sm:py-3.5">
                           <div>
-                            <span className="block text-[14px] font-semibold">
+                            <span className="block text-[13.5px] font-semibold sm:text-[14px]">
                               Adult
                             </span>
                             <span
-                              className={`text-[11.5px] ${
+                              className={`text-[11px] sm:text-[11.5px] ${
                                 isNight ? "text-[#d5cfc2]/60" : "text-[#5a6472]"
                               }`}
                             >
@@ -448,14 +448,14 @@ export function PackagesPage() {
                           </div>
                           <div className="text-right">
                             <span
-                              className={`text-[24px] font-semibold tabular-nums tracking-[-0.015em] ${
+                              className={`text-[21px] font-semibold tabular-nums tracking-[-0.015em] sm:text-[24px] ${
                                 isNight ? "text-[#ebd089]" : "text-[#122030]"
                               }`}
                             >
                               {formatPeso(session.adult)}
                             </span>
                             <span
-                              className={`ml-1 text-[12px] ${
+                              className={`ml-1 text-[11.5px] sm:text-[12px] ${
                                 isNight ? "text-[#d5cfc2]/60" : "text-[#5a6472]"
                               }`}
                             >
@@ -464,13 +464,13 @@ export function PackagesPage() {
                           </div>
                         </div>
 
-                        <div className="flex items-baseline justify-between py-3.5">
+                        <div className="flex items-baseline justify-between py-3 sm:py-3.5">
                           <div>
-                            <span className="block text-[14px] font-semibold">
+                            <span className="block text-[13.5px] font-semibold sm:text-[14px]">
                               Kids
                             </span>
                             <span
-                              className={`text-[11.5px] ${
+                              className={`text-[11px] sm:text-[11.5px] ${
                                 isNight ? "text-[#d5cfc2]/60" : "text-[#5a6472]"
                               }`}
                             >
@@ -479,7 +479,7 @@ export function PackagesPage() {
                           </div>
                           <div className="text-right">
                             <span
-                              className={`text-[22px] font-semibold tabular-nums tracking-[-0.015em] ${
+                              className={`text-[20px] font-semibold tabular-nums tracking-[-0.015em] sm:text-[22px] ${
                                 isNight ? "text-[#faf6ef]" : "text-[#122030]"
                               }`}
                             >
@@ -510,7 +510,7 @@ export function PackagesPage() {
                   }`}
                 >
                   {/* Left: Cottages, Tents & Tables */}
-                  <div className="p-6 sm:p-8 lg:col-span-7">
+                  <div className="p-4 sm:p-8 lg:col-span-7">
                     <p
                       className={`text-[10.5px] font-semibold uppercase tracking-[0.18em] ${
                         isNight ? "text-[#ebd089]" : "text-[#9e1116]"
@@ -577,7 +577,7 @@ export function PackagesPage() {
                   </div>
 
                   {/* Right: Corkage, Age Notes & Reserve CTA */}
-                  <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
+                  <div className="flex flex-col justify-between p-4 sm:p-8 lg:col-span-5">
                     <div>
                       <p
                         className={`text-[10.5px] font-semibold uppercase tracking-[0.18em] ${
@@ -715,7 +715,7 @@ export function PackagesPage() {
                     }`}
                   >
                     {/* Day Rate */}
-                    <div className="p-6 sm:p-8">
+                    <div className="p-4 sm:p-8">
                       <div className="flex items-center justify-between gap-3">
                         <div>
                           <h4
@@ -781,7 +781,7 @@ export function PackagesPage() {
                     </div>
 
                     {/* Overnight Rate */}
-                    <div className="p-6 sm:p-8">
+                    <div className="p-4 sm:p-8">
                       <div className="flex items-center justify-between gap-3">
                         <div>
                           <h4
@@ -974,23 +974,23 @@ export function PackagesPage() {
               )}
 
               {/* 4 Standard Venue Packages in 2x2 Grid */}
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
                 {VENUE_PACKAGES.filter((v) => !v.featured).map((venue) => (
                   <article
                     key={venue.id}
-                    className={`flex flex-col rounded-[24px] border p-6 transition-all duration-500 sm:p-7 ${cardSurface}`}
+                    className={`flex flex-col rounded-[20px] border p-4 transition-all duration-500 sm:rounded-[24px] sm:p-7 ${cardSurface}`}
                   >
-                    <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start justify-between gap-3 sm:gap-4">
                       <div>
                         <h3
-                          className={`font-serif text-[25px] font-normal leading-tight tracking-[-0.015em] ${
+                          className={`font-serif text-[21px] font-normal leading-tight tracking-[-0.015em] sm:text-[25px] ${
                             isNight ? "text-[#faf6ef]" : "text-[#122030]"
                           }`}
                         >
                           {venue.name}
                         </h3>
                         <p
-                          className={`mt-1.5 text-[13px] font-medium ${
+                          className={`mt-1 text-[12.5px] font-medium sm:mt-1.5 sm:text-[13px] ${
                             isNight ? "text-[#d5cfc2]/72" : "text-[#5a6472]"
                           }`}
                         >
@@ -1000,14 +1000,14 @@ export function PackagesPage() {
 
                       <div className="shrink-0 text-right">
                         <span
-                          className={`block text-[24px] font-semibold leading-none tabular-nums tracking-[-0.015em] ${
+                          className={`block text-[20px] font-semibold leading-none tabular-nums tracking-[-0.015em] sm:text-[24px] ${
                             isNight ? "text-[#ebd089]" : "text-[#122030]"
                           }`}
                         >
                           {formatPeso(venue.price)}
                         </span>
                         <span
-                          className={`mt-1 block text-[11.5px] ${
+                          className={`mt-1 block text-[11px] sm:text-[11.5px] ${
                             isNight ? "text-[#d5cfc2]/60" : "text-[#5a6472]"
                           }`}
                         >
@@ -1017,7 +1017,7 @@ export function PackagesPage() {
                     </div>
 
                     <ul
-                      className={`mt-5 grid grid-cols-1 gap-2.5 border-t pt-5 sm:grid-cols-2 ${
+                      className={`mt-4 grid grid-cols-2 gap-x-3 gap-y-2 border-t pt-4 sm:mt-5 sm:gap-2.5 sm:pt-5 ${
                         isNight
                           ? "border-white/[0.08]"
                           : "border-[#122030]/[0.08]"
@@ -1028,15 +1028,15 @@ export function PackagesPage() {
                         return (
                           <li
                             key={inc}
-                            className={`flex items-center gap-2.5 text-[13.5px] leading-snug ${
+                            className={`flex items-center gap-2 text-[12px] leading-snug sm:gap-2.5 sm:text-[13.5px] ${
                               isNight ? "text-[#e9e4d8]/88" : "text-[#243242]"
                             }`}
                           >
                             <span
-                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${iconBadgeClass}`}
+                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border sm:h-7 sm:w-7 ${iconBadgeClass}`}
                               aria-hidden="true"
                             >
-                              <Icon className="h-3.5 w-3.5 stroke-[1.75]" />
+                              <Icon className="h-3 w-3 stroke-[1.75] sm:h-3.5 sm:w-3.5" />
                             </span>
                             <span>{inc}</span>
                           </li>
@@ -1051,13 +1051,13 @@ export function PackagesPage() {
               {VENUE_PACKAGES.filter((v) => v.featured).map((venue) => (
                 <article
                   key={venue.id}
-                  className={`mt-5 rounded-[24px] border p-6 transition-all duration-500 sm:p-8 ${
+                  className={`mt-4 rounded-[20px] border p-4 transition-all duration-500 sm:mt-5 sm:rounded-[24px] sm:p-8 ${
                     isNight
                       ? "border-[#ebd089]/35 bg-[#0e1627]/96 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]"
                       : "border-[#9e1116]/25 bg-white shadow-[0_20px_54px_-24px_rgba(158,17,22,0.14)]"
                   }`}
                 >
-                  <div className="flex flex-col justify-between gap-4 border-b pb-5 sm:flex-row sm:items-end dark:border-white/[0.08]"
+                  <div className="flex flex-col justify-between gap-3 border-b pb-4 sm:flex-row sm:items-end sm:gap-4 sm:pb-5 dark:border-white/[0.08]"
                     style={{
                       borderColor: isNight
                         ? "rgba(255,255,255,0.08)"
@@ -1066,7 +1066,7 @@ export function PackagesPage() {
                   >
                     <div>
                       <span
-                        className={`inline-block rounded-full px-3 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] ${
+                        className={`inline-block rounded-full px-3 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] sm:text-[11px] ${
                           isNight
                             ? "bg-[#ebd089]/15 text-[#ebd089]"
                             : "bg-[#9e1116]/[0.08] text-[#9e1116]"
@@ -1075,14 +1075,14 @@ export function PackagesPage() {
                         Complete Resort Exclusive
                       </span>
                       <h3
-                        className={`font-serif mt-2 text-[28px] font-normal leading-tight tracking-[-0.015em] sm:text-[32px] ${
+                        className={`font-serif mt-2 text-[23px] font-normal leading-tight tracking-[-0.015em] sm:text-[32px] ${
                           isNight ? "text-[#faf6ef]" : "text-[#122030]"
                         }`}
                       >
                         {venue.name}
                       </h3>
                       <p
-                        className={`mt-1 text-[13.5px] font-medium ${
+                        className={`mt-1 text-[12.5px] font-medium sm:text-[13.5px] ${
                           isNight ? "text-[#d5cfc2]/75" : "text-[#5a6472]"
                         }`}
                       >
@@ -1091,40 +1091,40 @@ export function PackagesPage() {
                       </p>
                     </div>
 
-                    <div className="shrink-0 sm:text-right">
+                    <div className="flex items-baseline gap-2 sm:block sm:shrink-0 sm:text-right">
                       <span
-                        className={`block text-[30px] font-semibold leading-none tabular-nums tracking-[-0.02em] sm:text-[34px] ${
+                        className={`block text-[26px] font-semibold leading-none tabular-nums tracking-[-0.02em] sm:text-[34px] ${
                           isNight ? "text-[#ebd089]" : "text-[#122030]"
                         }`}
                       >
                         {formatPeso(venue.price)}
                       </span>
                       <span
-                        className={`mt-1.5 block text-[12px] ${
+                        className={`block text-[11.5px] sm:mt-1.5 sm:text-[12px] ${
                           isNight ? "text-[#d5cfc2]/65" : "text-[#5a6472]"
                         }`}
                       >
-                        8 hours exclusive venue package
+                        / 8 hours exclusive
                       </span>
                     </div>
                   </div>
 
-                  <div className="mt-6 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-                    <ul className="grid flex-1 grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="mt-4 flex flex-col justify-between gap-5 sm:mt-6 sm:gap-6 lg:flex-row lg:items-center">
+                    <ul className="grid flex-1 grid-cols-2 gap-x-3 gap-y-2 sm:gap-x-6 sm:gap-y-2.5 lg:grid-cols-4">
                       {venue.inclusions.map((inc) => {
                         const Icon = getVenueIcon(inc);
                         return (
                           <li
                             key={inc}
-                            className={`flex items-center gap-2.5 text-[13.5px] leading-snug ${
+                            className={`flex items-center gap-2 text-[12px] leading-snug sm:gap-2.5 sm:text-[13.5px] ${
                               isNight ? "text-[#e9e4d8]/90" : "text-[#243242]"
                             }`}
                           >
                             <span
-                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${iconBadgeClass}`}
+                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border sm:h-7 sm:w-7 ${iconBadgeClass}`}
                               aria-hidden="true"
                             >
-                              <Icon className="h-3.5 w-3.5 stroke-[1.75]" />
+                              <Icon className="h-3 w-3 stroke-[1.75] sm:h-3.5 sm:w-3.5" />
                             </span>
                             <span>{inc}</span>
                           </li>
@@ -1134,7 +1134,7 @@ export function PackagesPage() {
 
                     <a
                       href="tel:+639174535311"
-                      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3 text-[13.5px] font-semibold transition-all duration-200 ${
+                      className={`inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3 text-[13.5px] font-semibold transition-all duration-200 lg:w-auto ${
                         isNight
                           ? "bg-[#ebd089] text-[#0c1626] hover:bg-[#f4dda0]"
                           : "bg-[#122030] text-[#faf8f4] hover:bg-[#1c334d]"
